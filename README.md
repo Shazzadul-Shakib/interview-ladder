@@ -35,8 +35,8 @@ Sign in locally with any name (`DEV_LOGIN=true`).
 | Path | What it holds |
 |---|---|
 | `src/app/` | Pages |
-| `src/app/api/**/route.go` | One Go route file per endpoint |
-| `internal/api/` | The handlers behind them |
+| `src/app/api/[...path]/route.go` | Hands every `/api` request to the Go router |
+| `internal/api/` | The API; endpoints are listed in `router.go` |
 | `internal/content/data/` | The question bank, one or more `.qa` files per topic |
 | `internal/content/topics.txt` | Tracks and topics |
 | `internal/db/migrations/` | Database schema |

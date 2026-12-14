@@ -4,10 +4,9 @@
 replaces the brief's separate Go server, using Next.js 16.5's `experimental.goRoutes`. Its
 limits: experimental, Turbopack only, no WebSockets.
 
-**One `route.go` per endpoint**, following Next.js file routing. Each file only forwards to a
-handler in `internal/api`, so the API stays plain Go that can be tested without Next.js. Next.js
-allows one parameter name per path level, so `/api/questions/[key]` is a slug for `GET` and an
-id for the other methods.
+**One catch-all Go route** (`src/app/api/[...path]`) in front of `net/http`'s router. A file
+per endpoint follows Next.js routing better, but Vercel counts each as a function and the Hobby
+plan allows 12.
 
 **Pages read through the API.** Server components call it over HTTP at `INTERNAL_ORIGIN`, so
 there is one data layer. The cost is one local request per read.

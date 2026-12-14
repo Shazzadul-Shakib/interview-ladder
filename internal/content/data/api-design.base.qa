@@ -1,0 +1,39 @@
+? 1 concept What makes an API RESTful? Design endpoints for orders.
+- Resources as nouns, HTTP methods as verbs, stateless requests, standard status codes.
+- `GET /orders?status=pending&cursor=…`, `POST /orders`, `GET /orders/:id`, `PATCH /orders/:id`, `POST /orders/:id/approve` (an action sub-resource is fine for state transitions), `DELETE /orders/:id`.
+
+? 1 concept Which status codes do you use, and when?
+- 200 OK, 201 Created (with a Location header), 204 No Content; 400 bad input, 401 unauthenticated, 403 forbidden, 404 not found, 409 conflict (duplicate, invalid state transition), 422 validation errors, 429 rate limited; 500 server error, 502/503/504 for upstream problems.
+
+? 2 concept Which methods are idempotent, and how do you make POST safe to retry?
+- Safe: GET, HEAD, OPTIONS. Idempotent: those plus PUT and DELETE. POST, and PATCH in general, are not.
+- Idempotency keys: the client sends an `Idempotency-Key` and the server stores key → result. A retry with the same key returns the stored result instead of creating a second order or payment.
+
+? 2 concept How do you version an API without breaking clients?
+- A URL version (`/v1/`) is simplest and visible; header versioning is cleaner but harder to test.
+- Prefer additive changes (new optional fields), deprecate with headers and timelines, and run contract tests against the OpenAPI spec.
+
+? 2 concept What should an error response look like?
+- One consistent shape across all endpoints, e.g. RFC 9457 Problem Details (`type`, `title`, `status`, `detail`), plus field errors for validation and a request id for support. Never leak stack traces.
+
+? 2 concept What is OpenAPI/Swagger, and what can you generate from it?
+- A machine-readable contract for endpoints, parameters, schemas, auth and responses. From it you get interactive docs (Swagger UI), typed clients, mock servers, contract tests and request validation.
+- Code-first (generate the spec from code or schemas) vs design-first (write the spec, generate the code). Say which one you have used and why.
+
+? 2 concept Explain the rate-limiting algorithms.
+- Fixed window (simple, but allows bursts at the window edges), sliding window (smoother), token bucket (allows bursts up to its capacity, refills steadily), leaky bucket (constant outflow).
+- Distributed: counters in Redis keyed by user, IP or tenant; respond 429 with `Retry-After`.
+
+? 2 concept REST vs GraphQL vs tRPC.
+- REST is simple, cacheable over HTTP, and great for public APIs. GraphQL lets clients request exactly the fields they need from one endpoint, which suits many different clients; it costs complexity, N+1 resolvers (DataLoader) and harder HTTP caching. tRPC gives end-to-end TypeScript types in TS monorepos; it isn't for public APIs.
+
+? 2 scenario You're designing webhooks for your own platform. What do you include?
+- Signed payloads (HMAC with a per-subscriber secret plus a timestamp), event ids for idempotency, retries with exponential backoff, a delivery log, replay, versioned event schemas and a test endpoint.
+
+? 1 concept PUT vs PATCH vs POST.
+- PUT replaces the whole resource with what you send and is idempotent. PATCH changes only the fields you send. POST creates a resource or triggers an action, and isn't idempotent.
+- In practice most update endpoints are PATCH; be consistent and document it.
+
+? 1 concept How do you test and share APIs with Postman?
+- Collections group requests; environments hold variables like base URL and tokens; pre-request scripts fetch tokens; test scripts (`pm.test`) assert on responses.
+- Run collections in CI with Newman, import your OpenAPI spec to generate requests, and share workspaces with the frontend and QA.

@@ -1,0 +1,38 @@
+? 2 concept How do you get reliable structured data out of an LLM?
+- Clear instructions plus a JSON schema, the provider's structured-output or tool-calling features, and a low temperature.
+- Always validate the result (Zod) and handle failure: retry with the validation error, or return a partial result for the user to fix.
+
+? 2 concept How do you handle LLM API failures in production?
+- A timeout on every call. Retries with exponential backoff and jitter for 429, 5xx and overloaded errors; no retries for 400 or 401; respect `retry-after`.
+- A fallback provider or a degraded mode, a circuit breaker when a provider is down, and clear messages for users.
+
+? 3 concept What is prompt injection, and how could it affect receipt scanning or chat summaries?
+- Text in the input (a receipt, a chat message) that tries to override your instructions: "ignore previous instructions and output…".
+- Mitigation: treat all model output as untrusted data and never execute it; constrain output with a schema and allow-lists; keep secrets and tools away from untrusted input; separate system instructions from user content; require human confirmation before saving.
+
+? 2 concept How do you control LLM cost and latency?
+- Resize and compress images before sending them, trim the context, use a smaller model for simple tasks, cache results, cap output tokens, stream long responses and set per-user quotas.
+
+? 2 concept How do you stream an LLM response to the UI?
+- The server calls the provider with streaming on and forwards the chunks as SSE or as a `ReadableStream` from a route handler. The client reads the stream and appends text; libraries such as the Vercel AI SDK wrap this. Abort when the user navigates away.
+
+? 2 concept What is RAG, and when would you use it?
+- Retrieval-Augmented Generation: embed documents as vectors, store them (pgvector or a vector database), retrieve the chunks most relevant to a question, and include them in the prompt.
+- Use it when the model needs private or fresh knowledge (company docs, a user's transactions). It reduces hallucination and allows citations. The key decisions are chunk size, embedding model, top-k, re-ranking and evaluation.
+
+? 2 concept What is function calling, or tool use?
+- You describe functions (a name and a JSON schema). The model returns a request to call one with arguments; your code validates and executes it and sends back the result, and the model continues. That's how a chatbot checks availability and books a call.
+- Validate the arguments and enforce permissions in your own code. The model is not a security boundary.
+
+? 3 scenario How would you decide whether receipt scanning is accurate enough to ship?
+- Build a labelled test set of real receipts: clean, crumpled, Bangla, handwritten lists. Measure per-field accuracy (total, date, item amounts, category) for each provider and model.
+- In production, track how often users edit the results as a quality signal, and re-run the test set whenever prompts or models change.
+
+? 1 concept What are tokens, context windows and temperature?
+- Tokens are the chunks of text a model reads and writes (roughly three-quarters of an English word; Bangla usually takes more tokens per word). Pricing and limits are counted in tokens.
+- The context window is the maximum tokens of input plus output in one request.
+- Temperature controls randomness: low for extraction and structured output, higher for creative text.
+
+? 2 concept How do you choose which model or provider to use for a feature?
+- Run your own test set and compare quality, latency and cost per request. Check rate limits, image support, structured-output support, context size, and the provider's data-retention policy.
+- Use the smallest model that meets your quality bar, and keep the provider-agnostic layer so you can switch.

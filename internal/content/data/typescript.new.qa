@@ -1,0 +1,49 @@
+? 1 concept What problem does TypeScript solve?
+It catches type errors before running and powers autocomplete and safe refactoring. Types are erased, so there is no runtime checking.
+
+? 1 concept What is type inference?
+The compiler deduces types from values and usage. Annotate function parameters and public return types; let inference handle most locals.
+
+? 1 concept What is a union type?
+A value that may be one of several types, such as `string | number`. Narrow it before using members specific to one.
+
+? 1 concept How do you mark a property optional or readonly?
+`name?: string` may be absent or undefined; `readonly id: string` cannot be reassigned through that type.
+
+? 1 concept What is a tuple type?
+An array with fixed length and a type per position, such as `[string, number]`, often used for hook return values.
+
+? 2 concept What is structural typing?
+Compatibility depends on shape, not names. A value with all required properties fits, though object literals also get excess property checks.
+
+? 2 concept What does `keyof typeof obj` give you?
+`typeof obj` is the object's type and `keyof` the union of its keys, so a lookup function can accept only real keys.
+
+? 3 concept What are branded types and why use them?
+Intersecting a primitive with a unique marker, `type UserId = string & { __brand: 'UserId' }`, stops passing an order id where a user id is expected, at no runtime cost.
+
+? 3 concept Why do conditional types distribute over unions, and how do you stop it?
+A conditional on a naked type parameter applies to each member separately. Wrap both sides in a tuple, `[T] extends [string]`, to treat the union as one type.
+
+? 3 concept What is variance, and why are method parameters special?
+It describes how subtyping of parts affects the whole. With `strictFunctionTypes`, function type parameters are contravariant, but method-syntax parameters stay bivariant for compatibility.
+
+? 4 coding Write a `DeepPartial<T>` type.
+```ts
+type DeepPartial<T> = T extends (...a: never[]) => unknown ? T
+  : T extends object ? { [K in keyof T]?: DeepPartial<T[K]> }
+  : T;
+```
+Functions are left alone; arrays map to arrays of partial elements.
+
+? 4 coding Type a function that returns a property by a dotted path.
+Use template literal types recursively: split `P` on `.` with `infer Head` and `infer Rest`, index `T[Head]`, and recurse. Limit depth to keep the compiler fast.
+
+? 4 concept How do you keep a large TypeScript codebase type-checking fast?
+Use project references and incremental builds, `skipLibCheck`, explicit return types on exports, interfaces over big intersections, and avoid huge unions. Profile with `--extendedDiagnostics` and `--generateTrace`.
+
+? 4 scenario How would you migrate a large JavaScript project to TypeScript?
+Enable `allowJs`, convert leaf modules first, type the boundaries, forbid new `any` with lint, then turn on strict flags one at a time. Ship continuously rather than in one branch.
+
+? 4 concept Where is TypeScript unsound, and how do you defend against it?
+Type assertions, `any`, unchecked index access, array covariance and method bivariance. Use `noUncheckedIndexedAccess`, `unknown` at boundaries, runtime validation and lint rules against unsafe casts.

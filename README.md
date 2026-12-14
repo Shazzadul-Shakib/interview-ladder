@@ -1,7 +1,8 @@
 # Interview Ladder
 
-A free interview-practice platform for software engineers. One Next.js project; the API is
-written in Go as `route.go` files.
+A free interview-practice platform for software engineers: questions by topic at four levels
+(Basic, Mid, Advanced, FAANG) with model answers, spaced review, streaks, a leaderboard and
+community contributions. One Next.js project; the API is written in Go.
 
 > Go route handlers are **experimental** in Next.js 16.5.
 
@@ -13,28 +14,47 @@ Needs Node 22+, Go 1.26+ and Docker.
 npm install
 cp .env.example .env
 npm run db:up     # local Postgres
-npm run migrate
-npm run dev       # http://localhost:3000, or the next free port
+npm run migrate   # schema and question bank
+npm run dev       # http://localhost:3000
 ```
+
+Sign in locally with any name (`DEV_LOGIN=true`).
+
+## Go live
+
+1. Create a Neon database. Put the pooled string in `DATABASE_URL` and the direct one in
+   `DATABASE_URL_UNPOOLED`. If the driver rejects `channel_binding`, remove that parameter.
+2. Run `npm run migrate`.
+3. Set `APP_ORIGIN` to the public `https://` address and remove `DEV_LOGIN`.
+4. Create Google and GitHub OAuth apps and set the four client variables.
+5. Set `ADMIN_EMAILS` to your own address before your first sign-in.
+6. `npm run build && npm start` on a host with Go installed at build time.
 
 ## Layout
 
 | Path | What it holds |
 |---|---|
-| `src/app/**/page.tsx` | Pages |
-| `src/app/api/**/route.go` | API endpoints in Go |
-| `internal/` | Go packages shared by the endpoints |
+| `src/app/` | Pages |
+| `src/app/api/**/route.go` | One Go route file per endpoint |
+| `internal/api/` | The handlers behind them |
+| `internal/content/data/` | The question bank, one or more `.qa` files per topic |
+| `internal/content/topics.txt` | Tracks and topics |
 | `internal/db/migrations/` | Database schema |
-| `cmd/migrate/` | Migration command |
 
-## Using Neon
+## Add questions in bulk
 
-Put the pooled string in `DATABASE_URL` and the direct one in `DATABASE_URL_UNPOOLED`, then
-run `npm run migrate`. If the driver rejects `channel_binding`, remove that parameter.
+Append to a file named `<topic>.<anything>.qa`, then run `npm run migrate`:
 
-## Status
+```
+? 2 concept What is a closure?
+A function together with the variables it captured.
+```
 
-Works: the app shell (light, dark, phone and desktop), the database schema, `/healthz` and
-`/readyz`.
+The number is the level (1 Basic, 2 Mid, 3 Advanced, 4 FAANG). Editing a title creates a new
+question and archives the old one.
 
-Not built yet: everything else, starting with sign-in (milestone 2).
+## Check
+
+```sh
+go test ./internal/... && npm run typecheck && npm run lint && npm run build
+```

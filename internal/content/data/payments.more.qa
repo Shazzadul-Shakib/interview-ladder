@@ -1,0 +1,5 @@
+? 3 concept What states should a payment record have?
+Explicit ones such as created, pending, succeeded, failed and refunded, with only allowed transitions and a history.
+
+? 3 scenario A user double-clicks Pay. How do you prevent a double charge?
+Disable the button for usability, and enforce an idempotency key and a unique constraint per order on the server.

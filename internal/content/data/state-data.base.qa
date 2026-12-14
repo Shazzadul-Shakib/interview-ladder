@@ -1,0 +1,64 @@
+? 2 concept Server state vs client state: why does the distinction matter?
+- Server state lives on the server and is cached on the client. It needs fetching, caching, deduping, background refresh and invalidation, which is what React Query and RTK Query do.
+- Client state is UI-only: modals, the current wizard step, theme. Use `useState` or Zustand.
+- Copying server data into Redux by hand rebuilds a cache, badly.
+
+? 2 concept Explain query keys, `staleTime` vs `gcTime`, and invalidation.
+- The query key identifies cached data: `['orders', { page, status }]`. Change the key to fetch different data.
+- `staleTime` (default 0) is how long data counts as fresh, with no refetch. `gcTime` (default 5 minutes, formerly `cacheTime`) is how long unused data stays in memory.
+- After a mutation, `queryClient.invalidateQueries({ queryKey: ['orders'] })` refetches every matching query.
+
+? 3 coding Implement an optimistic update with rollback.
+```
+useMutation({
+  mutationFn: updateTodo,
+  onMutate: async (next) => {
+    await qc.cancelQueries({ queryKey: ['todos'] });
+    const prev = qc.getQueryData(['todos']);
+    qc.setQueryData(['todos'], (old) => old.map(t => t.id === next.id ? next : t));
+    return { prev };
+  },
+  onError: (_err, _vars, ctx) => qc.setQueryData(['todos'], ctx.prev),
+  onSettled: () => qc.invalidateQueries({ queryKey: ['todos'] }),
+});
+```
+
+? 2 concept How do you use React Query with Next.js SSR?
+- Prefetch on the server (`queryClient.prefetchQuery`), `dehydrate`, and wrap the client part in `HydrationBoundary`. Client hooks then start with data and no loading spinner.
+- Create one QueryClient per request on the server, and one per app on the client.
+
+? 2 concept Why Redux Toolkit over classic Redux? Explain slices and thunks.
+- RTK removes boilerplate: `configureStore` (DevTools and middleware built in), `createSlice` (actions and reducer together; Immer lets you write "mutating" code safely), `createAsyncThunk` for async work.
+- Selectors (memoised with `createSelector`) derive data; components subscribe with `useSelector`.
+
+? 2 concept How do RTK Query caching and invalidation work?
+- `createApi` with endpoints generates hooks such as `useGetOrdersQuery`. Cache entries are kept per endpoint and arguments, deduped, and held while subscribed (`keepUnusedDataFor`).
+- Tags: queries declare `providesTags: ['Order']`, mutations declare `invalidatesTags: ['Order']`, and refetching happens automatically. `updateQueryData` edits the cache by hand, for optimistic updates or socket messages.
+
+? 2 concept Why Zustand, and how do you prevent unnecessary re-renders?
+- It's tiny, needs no provider, is hook-based, and stores can be read outside React (`useStore.getState()`).
+- Subscribe with selectors, `useStore(s => s.step)`, and use `useShallow` when selecting several fields. Never select the whole store.
+- Middleware: `persist`, `devtools`, `immer`. Use it for client state, not as an API cache.
+
+? 2 concept Context vs Zustand vs Redux Toolkit: how do you choose?
+- Context: values that rarely change (theme, current user, locale).
+- Zustand: shared client state with minimal ceremony.
+- Redux Toolkit: large teams that need strict patterns, middleware and time-travel debugging, or apps already using RTK Query.
+
+? 2 concept Why React Hook Form? How do you integrate it with Shadcn/Radix and Zod?
+- Uncontrolled inputs registered by ref mean minimal re-renders, with validation, errors and dirty/touched state built in.
+- `zodResolver(schema)` validates against a schema shared with the server.
+- Controlled UI components (Radix Select, date pickers) go through `<Controller>` or Shadcn's `<FormField>`. Dynamic lists use `useFieldArray`.
+
+? 2 concept Offset vs cursor pagination, and how you build infinite scroll.
+- Offset (`?page=3&limit=20`) is simple and can jump to page N, but it's slow for deep pages and items shift when new rows arrive. Cursor (`?after=<lastId>`) is stable and fast with an index, but can't jump to a page.
+- Infinite scroll: `useInfiniteQuery` with `getNextPageParam`, and an `IntersectionObserver` on a sentinel element that triggers `fetchNextPage`. Virtualise long lists, keep the scroll position on back navigation, and offer a "Load more" button as an accessible fallback.
+
+? 2 scenario A long multi-step form loses its data when the user refreshes. Fix it.
+- Persist the draft to sessionStorage or localStorage (Zustand `persist`, or RHF `watch` with a debounced save), or save drafts on the server.
+- Restore on mount, clear on submit, and warn before leaving with unsaved changes.
+
+? 2 scenario Which state belongs in the URL, and how do you keep it in sync?
+- Anything a user would want to share, bookmark or keep on refresh and back: filters, search text, sort, page, the selected tab.
+- Read with `useSearchParams`, write with `router.replace` (no history spam for every keystroke; debounce text). Libraries like `nuqs` give typed search-param state in Next.js.
+- Use the URL values as React Query keys so each filter combination is cached.

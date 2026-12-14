@@ -1,0 +1,35 @@
+? 1 concept What is file-based routing in Next.js?
+Folders under `app/` become URL segments, and `page.tsx` makes a segment publicly reachable.
+
+? 1 concept How do you create a dynamic route?
+Name a folder `[id]`. The page receives `params`, a promise in current versions, so `await` it.
+
+? 1 concept How do you link between pages?
+Use `<Link href="…">`, which navigates on the client and prefetches. Use `useRouter` for navigation after an action.
+
+? 1 concept What does the `public` folder do?
+Its files are served from the site root as they are, for assets that need a stable URL.
+
+? 1 concept How do you add page metadata?
+Export `metadata`, or `generateMetadata` when it depends on data.
+
+? 3 concept What is the difference between streaming SSR and blocking SSR?
+Blocking SSR waits for all data before sending HTML. Streaming sends the shell at once and fills Suspense boundaries as data arrives, improving first paint.
+
+? 3 debugging A page you expected to be static renders on every request. Why?
+It reads request data (`cookies()`, `headers()`, `searchParams`) or does uncached fetching. Check the build output and move dynamic parts behind Suspense or cache the data.
+
+? 4 concept What is the RSC payload?
+A serialised description of the server component tree, with references to client components and their props. It updates the page on navigation without losing client state.
+
+? 4 scenario How do you handle revalidation across several self-hosted instances?
+The default cache is per instance. Configure a shared cache handler (for example Redis) and tag invalidation, or put a CDN in front with purge on publish.
+
+? 4 design Design authorisation for a Next.js app with server components and actions.
+Check in a data access layer called by every page, action and route; use proxy only for coarse redirects; never rely on hiding UI; return narrow DTOs so secrets cannot reach the client.
+
+? 4 scenario After a deploy some users see failed server actions or missing chunks. Why, and what do you do?
+Old tabs call assets and action ids from the previous build. Enable skew protection or keep old assets, set a stable action encryption key, and prompt a reload on mismatch.
+
+? 4 design How would you serve thousands of tenant sites from one Next.js app?
+Resolve the host in proxy and rewrite to `/[domain]`, generate popular pages on demand with tagged caching, automate TLS for custom domains, and scope every query and cache key by tenant.

@@ -1,0 +1,82 @@
+? 2 concept Explain CSR, SSR, SSG, ISR and PPR, with a use case for each.
+- **CSR:** rendered in the browser. Dashboards behind a login.
+- **SSR:** HTML generated per request. Personalised or always-fresh pages.
+- **SSG:** HTML generated at build time. Marketing pages, docs.
+- **ISR:** static pages regenerated in the background after a revalidate period, or on demand. Product and catalogue pages.
+- **PPR:** a static shell served instantly, with dynamic parts streamed in through Suspense. A product page with a personalised price and cart. In Next.js 16 this comes through Cache Components.
+
+? 2 concept Server Components vs Client Components: rules and trade-offs.
+- Server Components (the App Router default) run only on the server. They can be async, read the database and secrets directly, and ship no JS. They can't use state, effects or browser APIs.
+- `'use client'` marks a boundary: that module and everything it imports become client JS. Keep boundaries at the leaves (a button, a chart).
+- Props crossing the boundary must be serialisable. Server Components can be passed into Client Components as `children`.
+
+? 3 concept How does caching work in Next.js 15 and 16?
+- Next 15 made `fetch` and GET route handlers uncached by default; you opt in with `cache: 'force-cache'` or `next: { revalidate }`.
+- Next 16 **Cache Components** (`cacheComponents: true`): you mark cacheable work explicitly with the `'use cache'` directive on functions or components, set its lifetime with `cacheLife()` and tag it with `cacheTag()`. Uncached dynamic work goes inside Suspense.
+- Invalidation: `revalidateTag` and `revalidatePath`, plus `updateTag` inside Server Actions for read-your-own-writes.
+- Also know React's `cache()` for deduplicating work within one request.
+
+? 2 concept What are Server Actions, and what security mistakes do people make with them?
+- Async functions marked `'use server'`, callable from forms or client code; Next sends a POST to them. They suit mutations, followed by `revalidatePath`.
+- They are public HTTP endpoints. Always authenticate, authorise and validate input (Zod) inside the action, and never trust hidden form fields for user or tenant ids.
+- Return typed results and errors, and use `useActionState` for pending and error UI.
+
+? 2 concept Explain layout, template, loading, error and not-found files, and route groups.
+- `layout.tsx` persists across navigation and keeps its state; `template.tsx` remounts on every navigation.
+- `loading.tsx` wraps the segment in Suspense for instant loading UI; `error.tsx` is an error boundary (a client component); `not-found.tsx` renders for `notFound()`.
+- Route groups such as `(marketing)` organise files without affecting URLs, e.g. separate B2C and B2B layouts.
+- Parallel routes (`@modal`) and intercepting routes (`(.)photo`) build modals with shareable URLs.
+
+? 2 concept What is middleware (`proxy.ts` in Next.js 16) used for?
+- It runs before a request is routed: auth redirects, locale detection (next-intl), A/B tests, rewriting `acme.app.com` to `/acme/...` for multi-tenant routing.
+- Next 16 renamed `middleware.ts` to `proxy.ts`, which runs on the Node.js runtime.
+- Keep it light, since it runs on every matched request. Do real authorisation in data access, not only in the proxy.
+
+? 2 concept Dynamic routes, `generateStaticParams`, and async `params`.
+- `[slug]` segments; `generateStaticParams` pre-renders known slugs at build time. Unknown slugs render on demand, or return 404 with `dynamicParams = false`.
+- Since Next 15, `params` and `searchParams` are Promises: `const { slug } = await params`.
+
+? 2 concept How do you handle SEO in the App Router?
+- A `metadata` export or `generateMetadata` per page: title, description, Open Graph, canonical, and `alternates.languages` for hreflang.
+- `sitemap.ts`, `robots.ts`, dynamic OG images, server-rendered content, semantic HTML and good Core Web Vitals.
+
+? 2 concept How do `next/image` and `next/font` improve performance?
+- `next/image`: responsive `srcset`, modern formats, lazy loading by default, and required dimensions that prevent CLS. Give the LCP image priority loading and set `sizes` correctly.
+- `next/font`: fonts are self-hosted at build time, with no runtime request to Google, and a `size-adjust` fallback reduces layout shift.
+
+? 2 scenario A secret API key showed up in the browser bundle. How did it happen?
+- Any `NEXT_PUBLIC_*` variable is inlined into client JS at build time. Or a Client Component imported a server module that reads the key.
+- Fix: rotate the key now, read secrets only in server code, and add `import 'server-only'` to server modules so a client import fails the build.
+
+? 3 scenario A product page has static details, a personalised price and a live stock count. How do you render it?
+- The static shell (title, images, description) is cached or ISR. The personalised price and stock are dynamic components inside Suspense (PPR / Cache Components), or stock is fetched client-side with React Query polling.
+- Tag the product's cache entry and call `revalidateTag` when an admin edits the product.
+
+? 2 concept Vercel vs self-hosting Next.js in Docker.
+- Vercel: zero config, CDN, ISR, preview deploys. Functions are serverless, so there's no long-lived WebSocket server, and costs need watching.
+- Self-hosting: `output: 'standalone'` for a small Docker image behind Nginx. You handle the ISR cache store across instances, scaling and image optimisation yourself.
+
+? 2 concept How do you implement auth in the Next.js App Router?
+- Auth.js (NextAuth) or your own sessions: an HttpOnly session cookie, checked in the proxy for coarse redirects and again in Server Components, Actions and route handlers for real authorisation.
+- A shared `getCurrentUser()` helper, wrapped in React `cache()`, used by the data access layer.
+
+? 1 concept App Router vs Pages Router: what changed?
+- App Router: nested layouts, Server Components by default, streaming, Server Actions, colocated `loading` and `error` files. Pages Router: `getServerSideProps`/`getStaticProps`, with every component hydrated on the client.
+- Both are still supported; new projects use the App Router.
+
+? 2 concept Route handlers vs Server Actions: when do you use each?
+- Server Actions: mutations triggered from your own UI (forms, buttons), with built-in revalidation and type-safe calls. They're POST-only and not meant for fetching data.
+- Route handlers (`app/api/.../route.ts`): real HTTP endpoints for anyone else, such as payment webhooks, mobile apps, third parties, GET endpoints with caching, file downloads and streams.
+
+? 2 concept How does client-side navigation and `<Link>` prefetching work?
+- `<Link>` navigates without a full page reload: Next fetches the new route's payload, keeps shared layouts mounted (their state survives) and only swaps what changed.
+- In production, links in the viewport prefetch their routes: static routes fully, dynamic routes up to the nearest `loading` boundary, so navigation feels instant.
+- `useRouter().push()` for programmatic navigation; `redirect()` on the server.
+
+? 3 concept Edge runtime vs Node.js runtime in Next.js.
+- Edge: a lightweight runtime with web APIs only (no `fs`, limited Node APIs, many npm packages won't work), fast cold starts, can run close to users.
+- Node.js: the full Node API and every library, needed for things like Prisma with a TCP connection, crypto-heavy work or PDF generation. It's the default, and `proxy.ts` uses it in Next 16.
+
+? 2 scenario The build fails with "useSearchParams() should be wrapped in a suspense boundary". Why, and how do you fix it?
+- On a statically rendered route, the search params aren't known at build time, so the component that reads them (and everything up to the nearest Suspense boundary) must render on the client.
+- Fix: wrap that Client Component in `<Suspense fallback={…}>`, or read `searchParams` in the page (a Server Component) and pass values down, which makes the route dynamic.

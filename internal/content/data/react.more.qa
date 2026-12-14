@@ -1,0 +1,8 @@
+? 3 concept What does the `key` on a component do to its state?
+Changing it makes React discard the old instance and mount a new one, a clean way to reset state.
+
+? 3 debugging An effect runs in an infinite loop. Why?
+It sets state that changes one of its dependencies, often an object or function recreated every render.
+
+? 3 concept Why should you derive values instead of syncing them into state?
+Duplicated state drifts and needs an extra render. Compute during render and memoise only if costly.

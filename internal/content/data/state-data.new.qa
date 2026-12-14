@@ -1,0 +1,29 @@
+? 1 concept What is state in a frontend app?
+Data that can change and affects what is shown: local UI state, shared app state, server data and URL state.
+
+? 1 concept How do you fetch data and show loading and error states?
+Track `loading`, `error` and `data`, or use a query library that does it. Always render all three, plus empty.
+
+? 1 concept Why lift state up?
+When two components need the same data, move it to their closest common parent and pass it down.
+
+? 1 concept What is form validation and where must it happen?
+Checking input is acceptable. Client checks are for user experience; the server must validate again.
+
+? 3 concept How do you avoid request waterfalls in a client app?
+Start independent requests together, hoist data needs to route loaders, prefetch on hover, and avoid fetching in a child only after the parent rendered.
+
+? 3 scenario Two quick saves arrive out of order and the older one wins. Fix it.
+Serialise mutations for the same record, or send a version the server checks and rejects stale writes. Ignore responses older than the latest request.
+
+? 4 concept What is normalised state and when is it worth it?
+Store entities by id and references elsewhere, so an update changes one place. Worth it for highly relational, frequently updated data; query caches with invalidation are simpler otherwise.
+
+? 4 design Design a data layer for an app that must work offline and sync later.
+Local database as the source for the UI, a mutation outbox with idempotency keys, server versions for conflict detection, incremental pull by cursor, and visible sync status.
+
+? 4 design How would you keep several browser tabs consistent?
+Broadcast changes with `BroadcastChannel`, invalidate caches on focus, elect a leader tab for sockets with the Web Locks API, and treat the server as authority.
+
+? 4 scenario A dashboard with 40 live widgets makes the app sluggish. What do you change?
+One multiplexed connection, batched updates per frame, per-widget selectors, pause off-screen widgets, aggregate on the server and virtualise.

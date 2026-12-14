@@ -1,0 +1,213 @@
+? 1 concept Explain Big-O with common examples.
+- O(1) hash lookup, O(log n) binary search, O(n) a single pass, O(n log n) sorting, O(n²) nested loops, O(2ⁿ) naive recursion over subsets. State the space complexity too.
+
+? 1 coding Two Sum: return the indices of two numbers that add up to the target.
+```
+function twoSum(nums, target) {
+  const seen = new Map();
+  for (let i = 0; i < nums.length; i++) {
+    const need = target - nums[i];
+    if (seen.has(need)) return [seen.get(need), i];
+    seen.set(nums[i], i);
+  }
+  return [];
+}
+```
+- O(n) time, O(n) space.
+
+? 1 coding Valid parentheses.
+```
+function isValid(s) {
+  const pairs = { ')': '(', ']': '[', '}': '{' };
+  const stack = [];
+  for (const c of s) {
+    if (c in pairs) {
+      if (stack.pop() !== pairs[c]) return false;
+    } else {
+      stack.push(c);
+    }
+  }
+  return stack.length === 0;
+}
+```
+
+? 2 coding Longest substring without repeating characters.
+```
+function longest(s) {
+  const last = new Map();
+  let start = 0, best = 0;
+  for (let i = 0; i < s.length; i++) {
+    if (last.has(s[i]) && last.get(s[i]) >= start) start = last.get(s[i]) + 1;
+    last.set(s[i], i);
+    best = Math.max(best, i - start + 1);
+  }
+  return best;
+}
+```
+- O(n). The sliding window also solves "maximum sum subarray of size k" and "minimum window substring".
+
+? 2 coding Merge overlapping intervals.
+```
+function merge(intervals) {
+  intervals.sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const [s, e] of intervals) {
+    const last = out.at(-1);
+    if (last && s <= last[1]) last[1] = Math.max(last[1], e);
+    else out.push([s, e]);
+  }
+  return out;
+}
+```
+- O(n log n). A real-world use: merging reservation slots.
+
+? 2 coding Maximum subarray sum (Kadane), and best time to buy and sell stock.
+```
+function maxSubarray(a) {
+  let cur = a[0], best = a[0];
+  for (let i = 1; i < a.length; i++) {
+    cur = Math.max(a[i], cur + a[i]);
+    best = Math.max(best, cur);
+  }
+  return best;
+}
+
+function maxProfit(prices) {
+  let min = Infinity, best = 0;
+  for (const p of prices) {
+    min = Math.min(min, p);
+    best = Math.max(best, p - min);
+  }
+  return best;
+}
+```
+
+? 2 coding Group anagrams, and top-K frequent elements.
+- Anagrams: the key is the sorted letters (or a 26-letter count signature), grouped in a `Map<key, string[]>`. O(n · k log k).
+- Top K: count with a Map, then bucket-sort by frequency (O(n)) or keep a min-heap of size k (O(n log k)).
+
+? 1 coding Implement binary search and name its variations.
+```
+function binarySearch(a, target) {
+  let lo = 0, hi = a.length - 1;
+  while (lo <= hi) {
+    const mid = (lo + hi) >> 1;
+    if (a[mid] === target) return mid;
+    if (a[mid] < target) lo = mid + 1;
+    else hi = mid - 1;
+  }
+  return -1;
+}
+```
+- Variations: first or last occurrence, search in a rotated sorted array, binary search on the answer (e.g. the minimum capacity to ship packages in D days).
+
+? 2 coding Reverse a linked list, and detect a cycle.
+```
+function reverse(head) {
+  let prev = null;
+  while (head) {
+    const next = head.next;
+    head.next = prev;
+    prev = head;
+    head = next;
+  }
+  return prev;
+}
+
+function hasCycle(head) {
+  let slow = head, fast = head;
+  while (fast?.next) {
+    slow = slow.next;
+    fast = fast.next.next;
+    if (slow === fast) return true;
+  }
+  return false;
+}
+```
+
+? 2 coding BFS vs DFS: level-order traversal and number of islands.
+- BFS uses a queue and gives level order, plus shortest paths in unweighted graphs. DFS (recursion or a stack) explores components, paths and tree depth.
+- Islands: loop over the grid; on each unvisited '1', DFS or BFS to mark its connected cells as visited and add 1 to the count. O(rows × cols).
+
+? 3 coding Implement an LRU cache with O(1) get and put.
+```
+class LRUCache {
+  constructor(capacity) { this.cap = capacity; this.map = new Map(); }
+  get(key) {
+    if (!this.map.has(key)) return -1;
+    const value = this.map.get(key);
+    this.map.delete(key);
+    this.map.set(key, value);
+    return value;
+  }
+  put(key, value) {
+    this.map.delete(key);
+    this.map.set(key, value);
+    if (this.map.size > this.cap) this.map.delete(this.map.keys().next().value);
+  }
+}
+```
+- A JS Map keeps insertion order. In other languages, use a hash map plus a doubly linked list.
+
+? 2 coding Climbing stairs, and the idea of dynamic programming.
+- ways(n) = ways(n−1) + ways(n−2). Overlapping subproblems mean you memoise, or iterate with two variables (O(n) time, O(1) space). The same pattern covers house robber and coin change (unbounded knapsack).
+
+? 2 coding Product of array except self, without division.
+- Fill the output with prefix products from left to right, then multiply by a running suffix product from right to left. O(n) time, O(1) extra space.
+
+? 1 coding Valid palindrome, move zeroes, and merge two sorted arrays.
+```
+function isPalindrome(s) {
+  const t = s.toLowerCase().replace(/[^a-z0-9]/g, '');
+  for (let i = 0, j = t.length - 1; i < j; i++, j--) if (t[i] !== t[j]) return false;
+  return true;
+}
+
+function moveZeroes(a) {
+  let w = 0;
+  for (const x of a) if (x !== 0) a[w++] = x;
+  while (w < a.length) a[w++] = 0;
+  return a;
+}
+
+function mergeSorted(a, b) {
+  const out = []; let i = 0, j = 0;
+  while (i < a.length && j < b.length) out.push(a[i] <= b[j] ? a[i++] : b[j++]);
+  return out.concat(a.slice(i), b.slice(j));
+}
+```
+
+? 1 coding First non-repeating character, and valid anagram.
+```
+function firstUnique(s) {
+  const count = new Map();
+  for (const c of s) count.set(c, (count.get(c) ?? 0) + 1);
+  for (let i = 0; i < s.length; i++) if (count.get(s[i]) === 1) return i;
+  return -1;
+}
+
+function isAnagram(a, b) {
+  if (a.length !== b.length) return false;
+  const count = {};
+  for (const c of a) count[c] = (count[c] ?? 0) + 1;
+  for (const c of b) { if (!count[c]) return false; count[c]--; }
+  return true;
+}
+```
+
+? 2 concept Quick sort vs merge sort: how do they work and what are their complexities?
+- Merge sort splits the array in half, sorts each half, and merges them: always O(n log n), needs O(n) extra space, and is stable.
+- Quick sort picks a pivot and partitions smaller and larger values around it: O(n log n) on average, O(n²) worst case with bad pivots, sorts in place, and isn't stable.
+- JavaScript's `Array.prototype.sort` is stable; always pass a comparator for numbers (`(a, b) => a - b`).
+
+? 2 coding Maximum depth of a binary tree, and validate a binary search tree.
+```
+const maxDepth = (node) => node ? 1 + Math.max(maxDepth(node.left), maxDepth(node.right)) : 0;
+
+function isValidBST(node, min = -Infinity, max = Infinity) {
+  if (!node) return true;
+  if (node.val <= min || node.val >= max) return false;
+  return isValidBST(node.left, min, node.val) && isValidBST(node.right, node.val, max);
+}
+```
+- Checking only each node against its direct children is the common bug; pass the allowed range down.

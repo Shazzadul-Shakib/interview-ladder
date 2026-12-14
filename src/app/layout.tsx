@@ -1,27 +1,38 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, JetBrains_Mono } from "next/font/google";
+import { Geist, Geist_Mono } from "next/font/google";
+import { headers } from "next/headers";
 import { ThemeProvider } from "next-themes";
 
+import { Backdrop } from "@/components/backdrop";
 import { BottomNav, TopBar } from "@/components/nav";
+import { getMe } from "@/lib/api";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import type { Me } from "@/lib/types";
 import "./globals.css";
 
-const atkinson = Atkinson_Hyperlegible({ variable: "--font-atkinson", weight: ["400", "700"], subsets: ["latin"] });
-const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["latin"] });
+const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
+const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_ORIGIN || "http://localhost:3000"),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: SITE_TAGLINE,
+  openGraph: { siteName: SITE_NAME, description: SITE_TAGLINE, type: "website" },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // The shell must still render when the database is unreachable.
+  const me: Me = await getMe().catch(() => ({ user: null }));
   return (
-    <html lang="en" className={`${atkinson.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh font-sans antialiased">
-        <ThemeProvider attribute="class">
-          <TopBar />
-          <main className="mx-auto w-full max-w-5xl px-4 pt-8 pb-28 sm:pb-12">{children}</main>
-          <BottomNav />
+        <ThemeProvider attribute="class" nonce={nonce}>
+          <a href="#main" className="btn sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">Skip to content</a>
+          <Backdrop />
+          <TopBar me={me} />
+          <main id="main" className={`mx-auto w-full max-w-5xl px-4 pt-8 ${me.user ? "pb-28 md:pb-16" : "pb-16"}`}>{children}</main>
+          <BottomNav signedIn={me.user !== null} />
         </ThemeProvider>
       </body>
     </html>

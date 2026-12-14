@@ -20,9 +20,9 @@ export function ThemeToggle() {
       type="button"
       onClick={() => setTheme(next)}
       aria-label={`Theme: ${current}. Switch to ${next}.`}
-      className="grid size-11 cursor-pointer place-items-center rounded-full border border-border"
+      className="grid size-11 cursor-pointer place-items-center rounded-lg border border-border text-muted hover:text-foreground"
     >
-      <Icon aria-hidden className="size-5" />
+      <Icon aria-hidden className="size-4" />
     </button>
   );
 }

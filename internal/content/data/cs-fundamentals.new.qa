@@ -1,0 +1,59 @@
+? 1 concept What is the difference between a process and a thread?
+A process has its own address space; threads live inside a process and share its memory. Threads are cheaper to create and switch but need synchronisation; processes isolate failures.
+
+? 1 concept What does an operating system kernel do?
+It manages CPU scheduling, memory, files, devices and networking, and protects processes from each other. Programs request these services through **system calls**.
+
+? 1 concept What is the difference between RAM and disk storage?
+RAM is volatile, small and very fast (about 100 ns). SSDs are persistent, large and around a thousand times slower. Caching keeps hot data in the faster tier.
+
+? 1 concept What is a file descriptor?
+A small integer the OS gives a process to refer to an open file, socket or pipe. 0, 1 and 2 are standard input, output and error. Leaking them eventually causes "too many open files".
+
+? 1 concept What is an environment variable?
+A named string passed to a process by its parent, used for configuration such as `PATH` or `DATABASE_URL`. It keeps settings and secrets out of the code.
+
+? 2 concept What is a race condition?
+The result depends on the timing of concurrent operations, such as two threads incrementing a counter. Fix it with a lock, an atomic operation or by not sharing the state.
+
+? 2 concept Mutex versus semaphore?
+A mutex lets one holder into a critical section and is released by that holder. A semaphore counts permits, so it limits concurrency to N or signals between threads.
+
+? 2 concept What is virtual memory?
+Each process sees its own address space; the hardware maps pages to physical frames. It gives isolation, lets programs exceed RAM by paging to disk, and allows sharing read-only pages.
+
+? 2 concept What is a context switch and why does it cost something?
+The kernel saves one thread's registers and restores another's. Beyond that, caches and TLB entries go cold, which is often the larger cost. Too many runnable threads wastes time switching.
+
+? 2 concept Blocking versus non-blocking I/O?
+A blocking call parks the thread until data is ready. Non-blocking calls return immediately, and an event mechanism (`epoll`, `kqueue`) reports readiness, letting one thread serve many connections.
+
+? 3 concept What are the four conditions for deadlock?
+Mutual exclusion, hold and wait, no preemption, and circular wait. Break any one: the usual fix is acquiring locks in a consistent order, or using timeouts.
+
+? 3 concept How does copy-on-write work after `fork()`?
+Parent and child share physical pages marked read-only. The first write faults and the kernel copies that page only, making fork cheap. Redis uses this for background snapshots.
+
+? 3 concept User space threads versus kernel threads?
+Kernel threads are scheduled by the OS with fixed, large stacks. User-space threads (goroutines, virtual threads) are scheduled by the runtime onto a few kernel threads, so you can have millions.
+
+? 3 debugging A server is slow but CPU usage is low. What do you check?
+It is waiting: disk or network I/O, lock contention, an exhausted connection pool, DNS, or swapping. Look at I/O wait, thread states, pool metrics and traces to find where time goes.
+
+? 3 concept What is priority inversion?
+A high-priority task waits on a lock held by a low-priority one, which is preempted by medium-priority work. **Priority inheritance** temporarily raises the holder's priority.
+
+? 4 concept Why is `epoll` more scalable than `select`?
+`select` passes and scans the whole descriptor set on every call: O(n). `epoll` registers interest once and returns only ready descriptors, so cost scales with activity, not connection count.
+
+? 4 concept What is false sharing?
+Threads on different cores update separate variables that sit in the same cache line, so the line bounces between cores. Pad or align hot per-thread data.
+
+? 4 concept Explain memory ordering and why `volatile` or plain reads are not enough.
+Compilers and CPUs reorder operations. Without a **happens-before** relationship from locks or atomics, another thread may see writes out of order. Use the language's synchronisation primitives.
+
+? 4 scenario A container is killed with out-of-memory although the heap looks small. Why?
+The limit covers the whole cgroup: stacks, native buffers, memory-mapped files, child processes and page cache pressure, not just the managed heap. Compare RSS with the limit and set the runtime's heap cap below it.
+
+? 4 design How would you design a thread pool?
+A bounded queue, a fixed set of workers, a rejection or back-pressure policy when full, graceful shutdown, and panic recovery per task. Size near core count for CPU work, higher for I/O-bound work based on wait ratio.

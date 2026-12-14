@@ -1,0 +1,28 @@
+? 2 concept What is Redis, and which data structures do you use for what?
+- An in-memory key-value store. Commands execute on a single thread, so each one is atomic. Persistence is optional (RDB snapshots, AOF log).
+- Strings (cache, counters), hashes (objects), lists (queues), sets (unique members, presence), sorted sets (leaderboards, sliding-window rate limits), streams, pub/sub.
+
+? 2 concept Explain cache-aside and write-through, and how you invalidate.
+- Cache-aside: read the cache; on a miss, read the database and store the result with a TTL. Write-through: write to the cache and the database together. Write-behind: write to the cache and flush to the database later, which risks losing data.
+- Invalidation: delete keys on update, short TTLs, versioned keys, tags. Include the tenant in keys: `t:{tenantId}:product:{id}`.
+
+? 3 scenario A popular cache key expires and 2,000 requests hit the database at once. How do you prevent this?
+- Coalesce requests with a lock so only one rebuilds the value (`SET key:lock NX PX 5000`) while the others wait or get stale data.
+- Or stale-while-revalidate: serve the stale value while refreshing in the background. Add TTL jitter so keys don't all expire together.
+
+? 2 coding Implement a simple per-user rate limiter with Redis.
+```
+const key = `rl:${userId}:${Math.floor(Date.now() / 60000)}`;
+const count = await redis.incr(key);
+if (count === 1) await redis.expire(key, 60);
+if (count > 100) return res.status(429).set('Retry-After', '60').end();
+```
+- That's a fixed window. For smoother limits, keep a sorted set of timestamps (a sliding window) and update it in a Lua script so it stays atomic.
+
+? 3 concept How do you implement a distributed lock, and what are the pitfalls?
+- `SET lock:order:42 <token> NX PX 10000`, and release it only if the token still matches (in a Lua script).
+- Pitfalls: work that outlasts the TTL, clock drift and GC pauses, a failover that loses the lock. For correctness-critical work, also use database constraints or fencing tokens.
+
+? 2 concept Where else do you use Redis in a Node stack?
+- Session store, job queues (BullMQ), the Socket.io adapter (pub/sub across nodes), presence, rate limiting, cached tenant lookups, idempotency keys with a TTL.
+- The eviction policy matters: `allkeys-lru` for a pure cache, `noeviction` for queues.

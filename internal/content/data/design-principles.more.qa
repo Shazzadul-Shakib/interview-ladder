@@ -1,0 +1,11 @@
+? 3 concept What is the interface segregation principle?
+Callers should not depend on methods they do not use; prefer small interfaces defined by the consumer.
+
+? 3 concept What is dependency inversion?
+High-level policy and low-level detail both depend on an abstraction, so details can change without touching policy.
+
+? 3 scenario When would you use the state pattern?
+When behaviour depends on a lifecycle and conditionals on status are repeated; make states and allowed transitions explicit.
+
+? 4 design How do you keep module boundaries in a monolith?
+Public interfaces per module, no reaching into another's tables, dependency rules enforced in CI and events for one-way notification.

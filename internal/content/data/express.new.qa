@@ -1,0 +1,32 @@
+? 1 concept What is Express?
+A small web framework for Node providing routing and middleware.
+
+? 1 concept How do you read route params, query and body?
+`req.params`, `req.query` and `req.body`, the last needing a parser such as `express.json()`.
+
+? 1 coding Define a GET route that returns JSON.
+`app.get('/users/:id', (req, res) => res.json({ id: req.params.id }))`.
+
+? 1 concept How do you serve static files?
+`app.use(express.static('public'))`.
+
+? 1 concept What does `express.Router` do?
+It groups routes and middleware into a mountable module.
+
+? 2 concept How do you validate request input?
+A schema (Zod or Joi) in middleware that parses params, query and body and replaces them with the typed result.
+
+? 3 debugging A request hangs and never responds. What do you check?
+A middleware that neither calls `next()` nor sends, a promise never awaited, or an upstream call without a timeout.
+
+? 3 concept What does `trust proxy` do and why is it dangerous when wrong?
+It makes Express use `X-Forwarded-*` for IP and protocol. Trusting everyone lets clients spoof their IP and bypass rate limits.
+
+? 4 scenario How do you add request tracing across an Express service?
+Create or accept a request id, keep it in `AsyncLocalStorage`, include it in logs and outgoing headers, and use OpenTelemetry for spans.
+
+? 4 design Design idempotent POST handling as Express middleware.
+Require a key, atomically claim it with the request hash, replay the stored response for repeats, return 409 while in progress and reject a different body.
+
+? 4 design How do you protect an Express API against overload?
+Body and time limits, per-client rate limits, bounded concurrency with fast 503s, circuit breakers on dependencies and graceful draining.

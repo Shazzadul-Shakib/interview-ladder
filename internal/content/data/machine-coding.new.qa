@@ -1,0 +1,32 @@
+? 1 coding Build a counter with increment, decrement and reset.
+One state value, functional updates, buttons with clear labels and optional min and max bounds.
+
+? 1 coding Build tabs that show one panel at a time.
+State holds the active tab id; render the list and panel from data; add tab roles and arrow keys.
+
+? 1 coding Build an accordion.
+Store open ids in a Set, use buttons with `aria-expanded` and `aria-controls`, and decide whether several panels may be open.
+
+? 1 coding Reverse a string without the built-in reverse.
+Iterate from the end and collect characters. `for...of` keeps surrogate pairs intact.
+
+? 3 coding Build a star rating component.
+Radio inputs styled as stars give keyboard and screen reader support for free; support hover preview, controlled and uncontrolled use.
+
+? 3 coding Implement `memoize` with an expiry time.
+Map a key built from arguments to `{value, expires}`; recompute when stale; cap the size; cache the promise for async functions and delete it on rejection.
+
+? 4 coding Implement a task scheduler with priorities and a concurrency limit.
+A priority queue of pending tasks, a running count, a `run()` that starts tasks while below the limit, promises per task, cancellation through `AbortSignal` and error isolation.
+
+? 4 coding Build a virtualised list from scratch.
+A tall spacer for total height, compute the first index from `scrollTop`, render visible rows plus overscan translated into place. Variable heights need measured offsets and binary search.
+
+? 4 coding Implement `useUndoRedo`.
+Keep `past`, `present` and `future` in a reducer; a new change pushes present to past and clears future; cap history and group rapid edits.
+
+? 4 coding Implement a pub/sub store with selectors, like a tiny Zustand.
+`getState`, `setState` merging partials, `subscribe` returning unsubscribe, and a hook using `useSyncExternalStore` with the selector so only changed slices re-render.
+
+? 4 coding Build a nested comments tree with lazy loading.
+Normalise comments by id with child id lists, render recursively with a depth cap, load replies on demand, add optimistic posting and keep focus sensible.

@@ -1,0 +1,68 @@
+? 1 concept What is cloud computing?
+Renting compute, storage and services on demand instead of owning hardware.
+
+? 1 concept IaaS, PaaS and SaaS?
+Infrastructure you manage, a platform that runs your code, and finished software.
+
+? 1 concept Regions versus availability zones?
+A region is a geographic area; zones are isolated data centres within it.
+
+? 1 concept What is object storage?
+Storage of files as objects by key, highly durable and cheap, such as S3.
+
+? 1 concept What is serverless?
+The provider runs and scales your functions and bills by use; you do not manage servers.
+
+? 1 concept What is a Kubernetes pod?
+The smallest deployable unit: one or more containers sharing network and storage.
+
+? 2 concept Deployment, Service and Ingress?
+A Deployment keeps replicas running, a Service gives them a stable address, and Ingress routes external HTTP to services.
+
+? 2 concept ConfigMap versus Secret?
+Both inject configuration; Secrets are for sensitive values and need access control and encryption at rest, since base64 is not encryption.
+
+? 2 concept Liveness, readiness and startup probes?
+Liveness restarts a stuck container, readiness removes it from traffic, startup protects slow boots.
+
+? 2 concept What is infrastructure as code?
+Describing infrastructure in versioned files (Terraform and similar) for review and repeatability.
+
+? 2 concept Vertical versus horizontal autoscaling?
+Bigger instances versus more instances.
+
+? 2 concept What is a VPC?
+An isolated virtual network with subnets, routes and firewall rules.
+
+? 3 concept What are resource requests and limits?
+Requests guide scheduling; limits cap usage. Exceeding memory kills the container, exceeding CPU throttles it.
+
+? 3 concept How does a rolling update stay zero-downtime?
+Surge new pods, wait for readiness, drain old ones with `preStop` and graceful SIGTERM handling.
+
+? 3 debugging A pod is in `CrashLoopBackOff`. How do you debug?
+`describe` for events and exit code, `logs --previous`, check config, secrets, probes and memory limits.
+
+? 3 concept What are SLIs, SLOs and error budgets?
+A measured indicator, a target for it, and the allowed failure that decides when to prioritise reliability over features.
+
+? 3 concept What are cold starts and how do you reduce them?
+Initialising a new instance. Smaller bundles, lazy initialisation, provisioned or reused instances.
+
+? 4 design Design a disaster recovery plan.
+Set RPO and RTO per system, backups with tested restores, cross-region copies, infrastructure as code, runbooks and regular drills.
+
+? 4 scenario The cloud bill doubled in a month. How do you respond?
+Break down by service and tag, find the change (egress, idle resources, logs, autoscaling), fix, right-size and add budgets and anomaly alerts.
+
+? 4 concept How does the Kubernetes control loop work?
+Controllers watch desired state in the API server and act until actual state matches, which makes operations declarative and self-healing.
+
+? 4 design How would you run a zero-downtime cluster upgrade?
+Read deprecations, upgrade control plane then nodes in batches with disruption budgets, or shift traffic to a new cluster, with rollback ready.
+
+? 4 scenario p99 latency is bad only for some pods. What do you check?
+CPU throttling from low limits, noisy neighbours, node or zone differences, uneven balancing of long-lived connections and GC.
+
+? 4 design How do you handle an incident as the on-call lead?
+Declare it, assign roles, mitigate before diagnosing fully, communicate on a schedule, record a timeline and run a blameless review with owned actions.

@@ -1,0 +1,29 @@
+? 1 concept What is a utility-first CSS framework?
+You compose small single-purpose classes in markup instead of writing custom rules, keeping styles local and consistent.
+
+? 1 concept What is a design token?
+A named value for colour, spacing or type that components reference, so themes change in one place.
+
+? 1 concept What is mobile-first design?
+Write base styles for small screens and add breakpoints upward.
+
+? 1 concept CSS transition versus animation?
+A transition moves between two states when a property changes; an animation runs keyframes on its own and can loop.
+
+? 3 concept CSS-in-JS at runtime versus build time?
+Runtime libraries generate styles while rendering, adding cost and complicating server components. Build-time approaches emit static CSS.
+
+? 3 concept How do headless component libraries help?
+They supply behaviour and accessibility without styling, so you own the look without rebuilding focus and keyboard logic.
+
+? 4 design How would you version and roll out a breaking change to a design system used by 30 apps?
+Semantic versioning, a deprecation window with both APIs, codemods, visual regression tests, adoption tracking and a pilot app first.
+
+? 4 design Design multi-brand theming with dark mode.
+Three token layers (primitive, semantic, component) as CSS variables; brand and mode set attributes on the root; contrast checked automatically for every combination.
+
+? 4 scenario The CSS bundle keeps growing. What do you do?
+Measure coverage, remove dead styles, adopt a utility or module approach that scopes CSS, split per route, and add a size budget.
+
+? 4 concept How do you animate layout changes smoothly?
+Use FLIP: measure first and last positions, apply an inverse transform, then animate the transform to zero. The View Transitions API does this natively.

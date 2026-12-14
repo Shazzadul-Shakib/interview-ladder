@@ -1,0 +1,35 @@
+? 1 concept How does Express middleware work, and why does order matter?
+- Middleware are functions `(req, res, next)` that run in registration order. Each can modify `req`/`res`, end the response, or call `next()`.
+- Order: security headers and CORS → body parsers → auth → routes → 404 → error handler. A webhook route that needs the raw body must come before `express.json()`.
+
+? 2 concept How do you handle errors, especially in async handlers?
+- Error middleware takes four arguments `(err, req, res, next)` and is registered last. It maps known errors to status codes and hides internals in production.
+- Express 4 doesn't catch rejected promises, so wrap handlers (`asyncHandler`) or use `express-async-errors`. Express 5 forwards rejected promises from async handlers to the error middleware automatically.
+
+? 2 concept How do you structure a large Express codebase?
+- Feature modules: routes → controllers (HTTP only) → services (business logic) → repositories or models (data). Validation middleware per route (Zod or Joi), plus central config, logger and error types.
+- That keeps business logic testable without HTTP, and makes per-module Swagger generation easier.
+
+? 2 concept Which security measures do you add to an Express API?
+- `helmet` headers, strict CORS, rate limiting (`express-rate-limit`, with a Redis store across instances), body size limits, input validation, parameterised queries and sanitised Mongo operators, auth middleware, no stack traces in responses, and dependency audits.
+
+? 2 coding Write a middleware that requires a permission.
+```
+const requirePermission = (perm) => (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: 'unauthenticated' });
+  if (!req.user.permissions.includes(perm)) return res.status(403).json({ error: 'forbidden' });
+  next();
+};
+
+router.post('/orders/:id/approve', requirePermission('orders:approve'), approveOrder);
+```
+- 401 means not logged in; 403 means logged in but not allowed.
+
+? 2 scenario How do you handle file uploads safely?
+- `multer` with size limits. Memory storage suits small files that are processed immediately (like receipt scans). For large files, stream them, or use presigned URLs so they go straight to S3 or Cloudinary and skip your server.
+- Check the type by magic bytes, not only the extension. Strip metadata. Never serve uploads from your app's origin without a safe content type.
+
+? 2 concept How do cookie-based sessions work in Express?
+- `express-session` gives each visitor a random session id in a cookie, with the data stored server-side (Redis in production, not the default memory store).
+- Cookie flags: `httpOnly`, `secure`, `sameSite`, a sensible `maxAge`.
+- Call `req.session.regenerate()` on login to prevent session fixation, and `destroy()` on logout.

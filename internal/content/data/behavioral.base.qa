@@ -1,0 +1,59 @@
+? 1 behavioral Why do you want to join our company?
+- Research their product, users, stack and recent news. Connect three things: their problem ↔ your experience (the domain, the stack, the scale) ↔ what you want to learn. Be specific, and avoid "great culture".
+
+? 1 behavioral What are your strengths and weaknesses?
+- A strength with proof: "I learn fast and ship: I picked up an unfamiliar library and shipped a full localisation with it in two weeks."
+- A real weakness, plus the fix you're applying: "I used to under-communicate progress when deep in a problem; now I post short daily written updates." Avoid fake weaknesses like "I work too hard".
+
+? 2 behavioral Tell me about a disagreement with a teammate or lead.
+- Focus on the issue, not the person. You listened, brought data or a prototype, agreed on criteria, then accepted the decision or found a compromise, and the relationship stayed intact.
+
+? 2 behavioral Tell me about a mistake, or a production bug you caused.
+- Own it plainly. Explain how you spotted and fixed it quickly, and what you changed so it can't happen again (a test, an alert, a review checklist). Interviewers value ownership over perfection.
+
+? 2 behavioral Describe working under a tight deadline.
+- How you clarified the must-haves, cut scope with the product owner, flagged risk early, delivered, and followed up on what was deferred.
+
+? 2 behavioral How do you learn a new technology quickly? Use Go as the example.
+- Official docs and the Go tour → a small real project (an API with Gin, Redis and Docker) → reading good code → getting feedback. Show what you built and what surprised you (goroutine leaks, error handling).
+
+? 2 behavioral Tell me about a time the requirements were unclear.
+- You asked targeted questions, wrote down your assumptions, built a quick prototype or flow diagram, and confirmed with stakeholders before building.
+
+? 2 behavioral Tell me about mentoring or helping a teammate.
+- Describe the person, what they struggled with, how you helped (pairing, explanations in code review, docs), and the result.
+
+? 2 behavioral Tell me about going beyond your assigned task.
+- For example: a UX proposal, automating a manual chore, or performance work nobody asked for. Cover what you noticed, how you got buy-in, and the impact.
+
+? 1 behavioral Where do you see yourself in three to five years?
+- As a senior full-stack engineer who owns systems end to end (architecture, reliability, mentoring) and has gone deep in an area that matters to them, such as backend scaling with Go or AI product features. Tie it back to the role.
+
+? 1 behavioral What are your salary expectations and notice period?
+- Research the market range for the role and city. Give a range anchored on the role's scope and say you're flexible for the right fit. Know your notice period. If you can, hold back an exact number until you understand the full offer.
+
+? 2 behavioral Tell me about feedback you received and what you changed.
+- A specific piece of feedback (from a code review or a manager), your first reaction, what you changed, and how it shows in your work now.
+
+? 1 behavioral What questions do you have for us?
+- Ask two or three: "What would success look like in my first 90 days?" "How do code review and deployments work here?" "What's the team's biggest technical challenge this year?" "How is work split between frontend and backend?" Never say you have no questions.
+
+? 2 behavioral What's the biggest technical challenge you've faced?
+- Pick one with real difficulty and a clear outcome, such as a scaling, data-model or migration problem.
+- Explain the constraint that made it hard, the options you considered, why you chose yours, the result, and what you'd do differently.
+
+? 2 behavioral How do you prioritise when several tasks are urgent?
+- Clarify impact and deadlines with whoever asked; ask your lead to rank them if they conflict; do the thing that unblocks others first; communicate what will slip and when.
+- An example from your work makes this believable.
+
+? 2 behavioral Tell me about a time you pushed back on a request.
+- Choose a case where you had a good reason (a security risk, unrealistic scope, a UX problem). Show that you explained the trade-off with data, offered an alternative, and respected the final decision.
+
+? 1 behavioral How do you keep your skills up to date?
+- Be specific: the docs and changelogs you follow (Next.js, React), building side projects to try new things (a side project, a new language), reading code reviews, and writing down what you learn.
+
+? 2 behavioral How do you work with designers when a design is hard to build?
+- Raise it early with a concrete reason (performance, accessibility, edge cases like long text or empty states), suggest an alternative that keeps the intent, and agree on it before building. Share prototypes rather than arguing over static mockups.
+
+? 2 behavioral Tell me about a time priorities or requirements changed suddenly.
+- What changed, how you re-planned and kept stakeholders informed, what you saved from the earlier work, and the outcome. Show you stay calm and practical.

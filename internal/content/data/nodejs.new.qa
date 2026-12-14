@@ -1,0 +1,29 @@
+? 1 concept What is Node.js?
+A JavaScript runtime built on V8 with an event loop and non-blocking I/O, used for servers and tools.
+
+? 1 concept What is npm and `package.json`?
+The package manager and the project manifest listing dependencies, scripts and metadata.
+
+? 1 concept Why prefer async file APIs in a server?
+Sync calls block the only JavaScript thread, so every other request waits.
+
+? 1 coding How do you create a minimal HTTP server?
+`createServer((req, res) => res.end('ok')).listen(3000)` from `node:http`.
+
+? 3 concept Worker threads, child processes and cluster: when each?
+Workers for CPU work with shared memory; child processes for running other programs or isolation; cluster or replicas to serve requests on several cores.
+
+? 3 debugging How do you find what blocks the event loop?
+Monitor loop delay with `monitorEventLoopDelay`, take a CPU profile under load, and look for sync I/O, large JSON parsing, crypto and regex backtracking.
+
+? 4 concept Explain `highWaterMark` and what happens if you ignore backpressure.
+It is the buffer threshold at which `write` returns false. Ignoring it keeps queuing chunks in memory until the process is killed.
+
+? 4 scenario p99 latency spikes every minute while CPU looks fine. What could it be?
+Major GC pauses, a scheduled job on the same loop, connection pool recycling, or DNS lookups saturating the libuv pool. Correlate GC and loop-delay metrics with the spikes.
+
+? 4 design Design a Node service that processes uploaded CSVs of millions of rows.
+Upload straight to object storage, enqueue a job, stream and parse in a worker with backpressure, insert in batches idempotently, checkpoint progress and report row errors.
+
+? 4 scenario A keep-alive service behind a load balancer returns random 502s. Why?
+Node closes idle connections sooner than the balancer does, which then reuses a dead one. Set `keepAliveTimeout` above the balancer's idle timeout, and `headersTimeout` above that.

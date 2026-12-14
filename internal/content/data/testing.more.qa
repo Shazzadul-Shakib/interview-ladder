@@ -1,0 +1,14 @@
+? 3 concept How do you test code that depends on time?
+Inject a clock or use fake timers, and include boundaries such as midnight, month ends and daylight saving.
+
+? 3 concept How do you test database code reliably?
+Run a real database of the same engine, apply migrations, and isolate tests with a transaction rollback or a fresh schema.
+
+? 3 scenario A bug reached production despite high coverage. Why, and what now?
+Coverage showed execution, not assertions or realistic inputs. Write a failing test reproducing it, fix, and look for the same gap elsewhere.
+
+? 3 design What should end-to-end tests cover?
+A few critical journeys (sign in, pay, main task), with stable selectors by role, seeded data and no arbitrary sleeps.
+
+? 4 design How do you test for race conditions?
+Run operations concurrently many times with a race detector, control interleaving with barriers, and assert invariants in the database.

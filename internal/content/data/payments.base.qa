@@ -1,0 +1,25 @@
+? 2 concept Describe a typical online payment flow with a gateway.
+- The server creates an order with the gateway (amount, currency, your order id) → the client opens checkout with the returned session → the user pays → the gateway redirects the user back **and** sends a webhook.
+- Mark the order paid only after server-side confirmation (the webhook or the status API). Never trust the redirect alone.
+
+? 2 concept Why must you verify webhook signatures against the raw body?
+- Anyone can POST to your webhook URL. The signature (an HMAC with your secret) proves the request came from the gateway.
+- The signature covers the exact bytes. Parsing and re-stringifying the JSON changes whitespace and key order, which breaks verification.
+
+? 3 concept Gateways retry webhooks. How do you make processing idempotent?
+- Put a unique constraint on the event id or payment id in a `processed_events` table. Insert the record and update the order in one transaction; on a duplicate-key error, return 200.
+- Write state transitions as conditional updates (`WHERE status = 'pending'`) so replays do nothing.
+- Return 2xx quickly and move slow work to a queue.
+
+? 3 scenario You receive "payment failed" after "payment success" for the same order. What do you do?
+- Don't blindly apply the latest event. Use the state machine: `paid` is terminal and can't move to `failed`. Compare event timestamps, confirm the final state through the gateway's status API, and log the anomaly.
+
+? 3 design How do you guarantee orders and payments never stay out of sync?
+- Webhooks, plus a scheduled reconciliation job that queries the gateway for orders pending longer than N minutes, plus a daily match against the settlement report. Alert on any mismatch.
+
+? 2 concept How do you represent money in code and in databases?
+- Integer minor units (paisa, cents) or decimal types, with the currency stored alongside the amount. Never JavaScript floats (`0.1 + 0.2 !== 0.3`). Round once, at defined points.
+
+? 2 scenario How do you handle refunds and partial refunds?
+- Call the gateway's refund API with an idempotency key, record a refund row (amount, reason, status) linked to the payment, and update the order only when the refund webhook confirms success.
+- Partial refunds: track the refunded total so it can never exceed the amount paid. Keep a ledger of every money movement rather than overwriting one status field.

@@ -1,0 +1,11 @@
+? 3 concept How do you stream a large response from Express?
+Pipe a readable into `res` with `stream.pipeline`, which handles backpressure and destroys both sides on errors or client disconnect.
+
+? 3 concept How should Express shut down during a deploy?
+On SIGTERM, fail readiness, `server.close()`, close idle keep-alive connections, wait for in-flight work with a deadline, then close pools.
+
+? 3 scenario CORS works for GET but not for a JSON POST. Why?
+The POST triggers a preflight `OPTIONS` that is not handled or is blocked by auth. Register CORS before auth and allow the headers and methods.
+
+? 4 concept What changed in Express 5 that matters in production?
+Rejected promises reach the error handler, path matching syntax is stricter, some deprecated signatures are gone and `req.body` is undefined without a parser. Test routes when upgrading.

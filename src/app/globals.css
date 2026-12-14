@@ -3,45 +3,232 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --muted: #5c5c5c;
-  --border: #e5e5e5;
-  --accent: #ffd84d;
-  --accent-foreground: #171717;
-  --danger: #cf3a42;
+  color-scheme: light;
+  --background: #fcfcfd;
+  --surface: #ffffff;
+  --soft: #f2f3f4;
+  --foreground: #101214;
+  --muted: #5b6168;
+  --border: #e4e6e9;
+  --accent: #0b6e54;
+  --edge-lit: #8fc3b2;
+  --sheen: rgb(255 255 255 / 0.7);
+  --halo: rgb(11 110 84 / 0.35);
+  --glow-2: rgb(56 110 200 / 0.09);
+  --dot: rgb(11 110 84 / 0.28);
+  --grid: rgb(16 18 20 / 0.07);
+  --glow: rgb(11 110 84 / 0.11);
+  --accent-soft: #e0f2ec;
+  --accent-foreground: #ffffff;
+  --success: #0b6e54;
+  --danger: #b4232f;
+  --heat-1: #cdeade;
+  --heat-2: #86cbb1;
+  --heat-3: #3a9d7c;
+  --heat-4: #0b6e54;
 }
 
 .dark {
   color-scheme: dark;
-  --background: #121212;
-  --foreground: #ededed;
-  --muted: #a8a8a8;
-  --border: #2e2e2e;
-  --accent: #f0c93f;
-  --danger: #ff8085;
+  --background: #0b0c0e;
+  --surface: #111316;
+  --soft: #1a1d21;
+  --foreground: #e9ebed;
+  --muted: #9aa1a9;
+  --border: #23272c;
+  --accent: #5fd3ac;
+  --edge-lit: #2f6b59;
+  --sheen: rgb(255 255 255 / 0.05);
+  --halo: rgb(95 211 172 / 0.3);
+  --glow-2: rgb(98 140 255 / 0.1);
+  --dot: rgb(95 211 172 / 0.32);
+  --grid: rgb(233 235 237 / 0.07);
+  --glow: rgb(95 211 172 / 0.13);
+  --accent-soft: #12322a;
+  --accent-foreground: #04211a;
+  --success: #5fd3ac;
+  --danger: #ff8a90;
+  --heat-1: #143a2f;
+  --heat-2: #1d5c49;
+  --heat-3: #2f9373;
+  --heat-4: #5fd3ac;
 }
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
   --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
   --color-danger: var(--danger);
-  --font-sans: var(--font-atkinson);
-  --font-mono: var(--font-jetbrains);
-  --radius-card: 16px;
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --radius-card: 12px;
+}
+
+code,
+pre {
+  font-variant-ligatures: none;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-size: 17px;
+  font-size: 16px;
+  line-height: 1.6;
+  scrollbar-color: var(--border) transparent;
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+input,
+textarea,
+.tiptap {
+  caret-color: var(--accent);
+}
+
+h1,
+h2 {
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* Graph paper and lights, fixed to the screen. Backdrop sets --y (pixels) and --p (0-1) on scroll. */
+body {
+  isolation: isolate;
+}
+
+.backdrop {
+  --y: 0;
+  --p: 0;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop-grid {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 1px 1px, var(--dot) 1.5px, transparent 2px) -1px -1px / 128px 128px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 128px 128px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 128px 128px,
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 32px 32px;
+  background-position-y: calc(-1px - var(--y) * 0.4px), calc(var(--y) * -0.4px), 0, calc(var(--y) * -0.4px), 0;
+  mask-image: radial-gradient(130% 105% at 50% 0%, #000 40%, transparent);
+}
+
+/* A thin beam along the top edge. */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 220px;
+  background: radial-gradient(50% 100% at 50% 0%, var(--glow), transparent);
+}
+
+.backdrop-light {
+  position: absolute;
+  top: -30vmax;
+  left: 45vw;
+  width: 70vmax;
+  height: 70vmax;
+  background: radial-gradient(closest-side, var(--glow), transparent);
+  transform: translate(calc(var(--p) * -45vw), calc(var(--p) * 75vh));
+  will-change: transform;
+}
+
+.backdrop-light-2 {
+  top: 55vh;
+  left: -35vmax;
+  opacity: 0.7;
+  transform: translate(calc(var(--p) * 70vw), calc(var(--p) * -55vh));
+}
+
+.backdrop-light-3 {
+  top: 20vh;
+  left: -10vmax;
+  background: radial-gradient(closest-side, var(--glow-2), transparent);
+  transform: translate(calc(var(--p) * 55vw), calc(var(--p) * 30vh));
+}
+
+/* The sign-in card: a lit edge and a soft lift. */
+.lit {
+  border: 1px solid transparent;
+  border-radius: 20px;
+  background:
+    linear-gradient(var(--surface), var(--surface)) padding-box,
+    linear-gradient(160deg, var(--accent), var(--border) 35%, var(--border) 70%, var(--accent)) border-box;
+  box-shadow: 0 30px 70px -30px var(--glow), 0 12px 32px -16px rgb(0 0 0 / 0.18);
 }
 
 :focus-visible {
-  outline: 2px solid var(--foreground);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
+}
+
+@layer components {
+  /* A lit edge: --fill paints the inside and --edge paints the 1px border. */
+  .card, .btn, .chip, .menu {
+    --fill: var(--surface);
+    --edge: linear-gradient(150deg, var(--edge-lit), var(--border) 32%, var(--border) 68%, var(--edge-lit));
+    border: 1px solid transparent;
+    background: linear-gradient(var(--fill), var(--fill)) padding-box, var(--edge) border-box;
+    box-shadow: inset 0 1px 0 var(--sheen);
+  }
+  a.card:hover, .btn:not(:disabled):hover, .chip:hover {
+    --edge: linear-gradient(150deg, var(--accent), var(--edge-lit) 40%, var(--edge-lit) 60%, var(--accent));
+    box-shadow: inset 0 1px 0 var(--sheen), 0 8px 24px -12px var(--halo);
+  }
+  .card { @apply rounded-card p-5; box-shadow: inset 0 1px 0 var(--sheen), 0 18px 40px -30px var(--halo); }
+  a.card { transition: transform 150ms, box-shadow 150ms; }
+  a.card:hover { transform: translateY(-2px); }
+  .btn { @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-medium transition-[box-shadow,opacity] duration-150 disabled:cursor-default disabled:opacity-50; }
+  .btn-primary { --fill: var(--foreground); @apply text-background; }
+  .btn-accent { --fill: var(--accent); @apply text-accent-foreground; }
+  .btn-quiet, .btn-quiet:not(:disabled):hover { --fill: transparent; --edge: linear-gradient(transparent, transparent); box-shadow: none; }
+  .btn-quiet { @apply text-muted underline-offset-4 hover:text-foreground hover:underline; }
+  .chip { @apply inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-[10px] px-3 text-sm text-muted hover:text-foreground aria-[current=true]:text-foreground aria-pressed:text-foreground; }
+  .chip[aria-current="true"], .chip[aria-pressed="true"], .btn[aria-pressed="true"] { --fill: var(--accent-soft); --edge: linear-gradient(var(--accent), var(--accent)); }
+  .field { @apply min-h-11 w-full rounded-[10px] border border-border bg-surface px-3.5 text-base transition-shadow; }
+  .field:focus-visible, .field:hover { border-color: var(--edge-lit); box-shadow: 0 0 0 3px var(--glow); }
+  .tag { @apply inline-flex items-center rounded-md border border-border px-2 py-0.5 font-mono text-xs text-muted; }
+  .rows { @apply divide-y divide-border border-y border-border; }
+  .menu { @apply absolute z-40 mt-1.5 rounded-xl p-1.5 text-left text-sm text-foreground; box-shadow: inset 0 1px 0 var(--sheen), 0 22px 48px -20px rgb(0 0 0 / 0.45); }
+  .menu-item { @apply flex min-h-10 w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 hover:bg-soft data-[active=true]:bg-soft; }
+  .kbd { @apply rounded border border-border px-1.5 font-mono text-xs text-muted; }
+
+  /* Rendered question and answer HTML, and the editor. */
+  .prose { overflow-wrap: anywhere; }
+  .prose > * + * { margin-top: 0.75em; }
+  .prose ul { list-style: disc; padding-left: 1.3em; }
+  .prose ol { list-style: decimal; padding-left: 1.3em; }
+  .prose li + li { margin-top: 0.4em; }
+  .prose h2, .prose h3, .prose h4 { font-weight: 700; }
+  .prose a { text-decoration: underline; text-underline-offset: 3px; }
+  .prose strong { font-weight: 600; }
+  .prose mark { background: var(--accent-soft); color: inherit; }
+  .prose blockquote { border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; color: var(--muted); }
+  .prose code { font-family: var(--font-geist-mono); font-size: 0.86em; background: var(--soft); border-radius: 5px; padding: 0.1em 0.35em; }
+  .prose pre { background: var(--soft); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; overflow-x: auto; }
+  .prose pre code { background: none; padding: 0; font-size: 14px; white-space: pre; overflow-wrap: normal; }
+  .tiptap { min-height: 140px; padding: 12px 16px; outline: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
 }

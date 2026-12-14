@@ -1,0 +1,34 @@
+? 1 concept What are the four pillars of object-oriented programming?
+Encapsulation (hide state behind methods), abstraction (expose what, not how), inheritance (reuse and specialise) and polymorphism (one interface, many behaviours).
+
+? 1 concept What does "composition over inheritance" mean?
+Build behaviour by combining small objects instead of deep class hierarchies. It is more flexible and avoids fragile coupling to a parent's internals.
+
+? 1 concept What is the single responsibility principle?
+A module should have one reason to change. If invoice logic, email sending and SQL live together, a change to any one risks the others.
+
+? 2 concept What is dependency injection and why use it?
+Collaborators are passed in instead of created inside. It decouples code from concrete implementations and lets tests supply fakes.
+
+? 2 concept Explain the factory, strategy and observer patterns.
+- **Factory**: creates objects without the caller naming the concrete class.
+- **Strategy**: swaps algorithms behind one interface.
+- **Observer**: subscribers are notified when a subject changes.
+
+? 3 concept What is the Liskov substitution principle? Give a violation.
+Subtypes must work wherever the base type is expected. A `Square` extending `Rectangle` breaks code that sets width and height independently.
+
+? 3 concept What is the difference between cohesion and coupling?
+Cohesion is how closely the parts of a module belong together; coupling is how much modules depend on each other. Aim for high cohesion and low coupling.
+
+? 3 scenario A class has grown to 2,000 lines. How do you refactor it safely?
+Add characterisation tests first, group methods by the data they use, extract one responsibility at a time behind the existing interface, and ship in small steps.
+
+? 4 concept When is an abstraction harmful?
+When it is created before the variation is understood, forces unrelated cases through one shape with flags, or hides costs such as network calls. Duplication is cheaper to fix than the wrong abstraction.
+
+? 4 design Design a plugin system for an application.
+Define a small, versioned interface, a registration lifecycle and a capability-limited context. Load plugins in isolation, contain failures with timeouts, and never expose internal types.
+
+? 4 design How would you model a payment provider so a new one can be added without touching callers?
+An interface for authorise, capture, refund and webhook parsing; one adapter per provider mapping its errors to your own types; selection by configuration. Keep provider ids in your records and add contract tests per adapter.

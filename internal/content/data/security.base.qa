@@ -1,0 +1,89 @@
+? 2 concept Sessions vs JWT: what are the trade-offs?
+- Session: a random id in a cookie, with the data on the server. Easy to revoke; needs a store (Redis or the database).
+- JWT: signed, self-contained claims. No lookup and works across services, but hard to revoke before expiry and can grow large.
+- Common pattern: a short-lived access token (about 5–15 minutes) plus a refresh token in an HttpOnly cookie, rotated on every use with reuse detection.
+
+? 2 concept Where should tokens be stored on the client?
+- HttpOnly, Secure, SameSite cookies. JavaScript can't read them, so an XSS attack can't steal them (though it can still act within the page). They need CSRF protection.
+- localStorage is readable by any injected script, so avoid it for long-lived tokens.
+
+? 2 concept How should passwords be stored?
+- With slow, salted, memory-hard hashing: argon2id, scrypt or bcrypt. Never plain SHA-256 or MD5. Use a unique salt per user, stored with the hash, and a tunable cost.
+- Compare in constant time. Enforce a minimum length, check against breached-password lists, and rate-limit attempts.
+
+? 3 coding Hash and verify a password with node:crypto.
+```
+import { scrypt, randomBytes, timingSafeEqual } from 'node:crypto';
+import { promisify } from 'node:util';
+const scryptAsync = promisify(scrypt);
+
+export async function hash(pw) {
+  const salt = randomBytes(16);
+  const key = await scryptAsync(pw, salt, 64);
+  return `${salt.toString('hex')}:${key.toString('hex')}`;
+}
+
+export async function verify(pw, stored) {
+  const [s, k] = stored.split(':');
+  const key = await scryptAsync(pw, Buffer.from(s, 'hex'), 64);
+  return timingSafeEqual(key, Buffer.from(k, 'hex'));
+}
+```
+
+? 2 concept What is XSS, and how do you prevent it in React and Next.js?
+- Injected script runs in your origin. It can be stored, reflected or DOM-based.
+- React escapes text by default. The danger points are `dangerouslySetInnerHTML` (sanitise with DOMPurify), `href={userUrl}` with `javascript:` URLs, and third-party scripts.
+- Defence in depth: a Content Security Policy with nonces, HttpOnly cookies, input validation and output encoding.
+
+? 2 concept What is CSRF, and how do you prevent it?
+- Another site makes the user's browser send a request that carries your cookies.
+- `SameSite=Lax` (the default in modern browsers) blocks most cross-site POSTs. Add CSRF tokens or check `Origin`/`Referer` on state-changing requests, and never change state on GET. Next.js Server Actions compare the Origin and Host headers.
+
+? 2 concept How do SQL and NoSQL injection happen, and how do you prevent them?
+- SQL injection comes from string-concatenated queries. Use parameterised queries or the ORM (Prisma's `$queryRaw` tagged template, not `$queryRawUnsafe`).
+- NoSQL injection: passing `req.body` objects straight into queries lets an attacker send `{ "password": { "$ne": null } }`. Validate types with Zod, and use `sanitizeFilter` or strict schemas.
+
+? 2 concept What is IDOR, or broken access control?
+- Changing an id in the URL (`/orders/124`) returns someone else's data, because the server only checked "logged in", not "owns this". Broken access control tops the OWASP Top 10.
+- Fix: scope every query by owner or tenant and check permissions per object. Non-guessable ids are an extra layer, never the only one.
+
+? 3 concept Explain AES-256-GCM. What happens if you reuse an IV?
+- AES with a 256-bit key in Galois/Counter Mode. It encrypts and produces an authentication tag, and decryption fails if the ciphertext, IV or tag has been changed.
+- The IV (nonce) must be unique per key. Reusing one leaks the XOR of the two plaintexts and lets an attacker forge tags. Use 12 random bytes per message, and rotate keys well before very large message counts.
+- Encryption isn't hashing: passwords are hashed (one-way), while API keys are encrypted because you need them back.
+
+? 2 concept What is HMAC, and where is it used?
+- A keyed hash. It proves a message came from someone holding the secret and wasn't modified. Uses: signed tokens (email verification, password reset), webhook signatures, signed cookies.
+- Verify with `timingSafeEqual`, and include the expiry and purpose in the signed payload.
+
+? 3 scenario Design a secure "forgot password" flow.
+- Always reply "If that email exists, we've sent a link" so accounts can't be enumerated, and rate-limit by IP and by email.
+- Generate a random token, store its **hash** with the user id and a 15–60 minute expiry, and email the link.
+- On use: verify the hash and expiry, set the new password, mark the token used, invalidate other sessions, and send a "password changed" email.
+
+? 2 concept Which security headers matter?
+- `Content-Security-Policy`, `Strict-Transport-Security`, `X-Content-Type-Options: nosniff`, `frame-ancestors` against clickjacking (it replaces `X-Frame-Options`), `Referrer-Policy`, `Permissions-Policy`.
+
+? 2 concept RBAC vs ABAC vs ReBAC.
+- RBAC grants permissions through roles; it's simple and fits admin dashboards. ABAC applies rules to attributes (`user.dept == doc.dept && time < 18:00`). ReBAC uses relationships (owner or editor of this folder, Google Docs style). Real systems often combine RBAC with ownership checks.
+
+? 2 scenario A teammate committed an API key to GitHub. What now?
+- Revoke and rotate the key immediately; deleting the commit isn't enough, because it's already exposed. Check logs for misuse and purge it from history if needed. Then add secret scanning and pre-commit hooks, and move secrets to environment variables or a secret manager.
+
+? 1 concept Hashing vs encryption vs encoding.
+- Encoding (base64, URL encoding) changes format for transport; anyone can reverse it, so it isn't security.
+- Encryption (AES-GCM) hides data so only someone with the key can read it; use it for data you need back, like API keys.
+- Hashing (SHA-256, or scrypt/argon2 for passwords) is one-way; use it to verify without storing the original.
+
+? 2 concept What's inside a JWT, and what mistakes do people make with JWTs?
+- Three base64url parts: header (algorithm), payload (claims like `sub`, `exp`, `iss`, `aud`) and signature. The payload is readable by anyone, so never put secrets in it.
+- Mistakes: accepting `alg: none` or letting the token choose the algorithm (always pin allowed algorithms), skipping `exp`/`aud`/`iss` checks, very long expiry with no revocation, storing tokens in localStorage, and decoding instead of verifying.
+
+? 2 concept What happens during an HTTPS connection, at a high level?
+- The client says hello with supported ciphers and a key share; the server replies with its own key share and its certificate. The client checks the certificate chain against trusted authorities and the domain name.
+- Both sides derive the same session keys (ECDHE), then all traffic is encrypted symmetrically. TLS 1.3 does this in one round trip.
+- That's why HTTPS gives confidentiality, integrity and proof of who the server is.
+
+? 2 concept How does NextAuth (Auth.js) work, and when would you use it instead of your own auth?
+- You configure providers (Google, GitHub, email magic links, credentials), choose a session strategy (a JWT in a cookie, or database sessions through an adapter such as Prisma), and customise with callbacks.
+- Use a library or a provider (Auth.js, Better Auth, Clerk, Auth0) when you want proven security and speed; build your own only when you need full control and can own the risk.

@@ -1,0 +1,41 @@
+? 1 concept What is system design?
+Deciding the components, data and interactions of a system to meet functional needs and qualities such as scale and reliability.
+
+? 1 concept What is a load balancer?
+It spreads requests across several servers and stops sending to unhealthy ones.
+
+? 1 concept Latency versus throughput?
+Latency is time per request; throughput is requests handled per unit of time.
+
+? 1 concept What is a database replica?
+A copy kept in sync, used for failover and read scaling.
+
+? 1 concept What is a single point of failure?
+A component whose failure takes the system down. Remove it with redundancy.
+
+? 2 concept How do you do a back-of-envelope estimate?
+Daily active users × actions ÷ 86,400 gives average requests per second; multiply for peak; size × volume × retention gives storage.
+
+? 4 design Design a social news feed.
+Write posts once; fan out on write to follower feeds for normal accounts and merge on read for very popular ones; cache feeds, rank, and page by cursor.
+
+? 4 design Design a distributed rate limiter.
+Token bucket or sliding window in a fast shared store with atomic scripts, keys per client and route, local pre-limits, and a decided fail-open or fail-closed policy.
+
+? 4 design Design a web crawler.
+URL frontier with per-host politeness queues, DNS cache, fetchers, parsers, deduplication by URL and content hashes, storage and recrawl priority.
+
+? 4 design Design a ride-hailing dispatch service.
+Driver locations in an in-memory geospatial index (geohash or H3) sharded by region, matching with offers and timeouts, a trip state machine and event log.
+
+? 4 design Design a video sharing platform.
+Resumable uploads to object storage, a transcoding pipeline producing adaptive renditions, CDN delivery, metadata store, search and asynchronous view counts.
+
+? 4 design Design a metrics and alerting system.
+Agents push or are scraped, ingestion through a queue into a time series store, downsampling and retention, a query layer, alert evaluation and deduplicated notifications.
+
+? 4 design Design a distributed job scheduler.
+Durable jobs with next-run time, partitioned schedulers claiming by lease, workers that heartbeat, at-least-once execution with idempotent jobs and dead-lettering.
+
+? 4 design Design a ticket booking system for popular events.
+A virtual waiting room, atomic seat holds with expiry, payment confirmation by webhook, strong consistency for inventory and cached read paths.

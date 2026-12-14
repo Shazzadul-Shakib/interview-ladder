@@ -1,0 +1,48 @@
+# track|Title|summary
+# topic|Title|summary   (indented lines; order is display order)
+foundations|Foundations|The computer science every interview assumes.
+ programming-basics|Programming fundamentals|Variables, control flow, functions and how code runs: the first things any interviewer checks.
+ dsa|Data structures and algorithms|Complexity, the core structures and the patterns behind most coding rounds.
+ cs-fundamentals|Operating systems and concurrency|Processes, threads, memory and synchronisation.
+ networking|Networking|What happens between a client and a server: DNS, TCP, TLS and HTTP.
+ design-principles|Design principles and patterns|SOLID, OOP and the patterns that keep code changeable.
+frontend|Frontend|JavaScript, TypeScript, React, Next.js and the browser.
+ javascript|JavaScript|Scope, closures, the event loop, prototypes and async code.
+ typescript|TypeScript|From basic types to generics, conditional types and safe boundaries.
+ web-platform|HTML, CSS and the browser|Rendering, layout, storage and web APIs.
+ accessibility|Accessibility|Semantics, keyboard, screen readers and WCAG.
+ react|React|The rendering model, hooks, performance and modern React.
+ nextjs|Next.js|Rendering strategies, Server Components, caching and Server Actions.
+ state-data|State, data fetching and forms|Server state, client state, caching and pagination.
+ performance|Web performance|Core Web Vitals, bundles, caching and profiling.
+ ui-styling|Styling and component libraries|Tailwind, design systems, theming and motion.
+ i18n|Internationalisation|Locales, formatting, plurals and time zones.
+ frontend-system-design|Frontend system design|Designing feeds, typeaheads, editors and large client apps.
+ machine-coding|Machine coding|Building utilities and components live.
+backend|Backend|Node.js, Go, APIs, security and real-time systems.
+ nodejs|Node.js|The event loop, streams, processes and production reliability.
+ express|Express|Middleware, errors, structure and security.
+ nestjs|NestJS|Modules, dependency injection and the request lifecycle.
+ go|Go|Types, errors, goroutines, channels and services.
+ api-design|API design|REST, idempotency, pagination, versioning and contracts.
+ security|Authentication and security|Sessions, tokens, OWASP risks and cryptography basics.
+ realtime|Real-time systems|WebSockets, SSE, presence, ordering and scale.
+ payments|Payments and webhooks|Idempotency, ledgers, reconciliation and failure handling.
+data|Databases|SQL, NoSQL, caching and data access.
+ sql-postgres|SQL and PostgreSQL|Queries, indexes, transactions and tuning.
+ mongodb|MongoDB|Data modelling, indexes, aggregation and scaling.
+ redis-caching|Redis and caching|Data structures, cache strategies and their failure modes.
+ orm|ORMs and data access|Prisma, GORM, N+1 queries and migrations.
+architecture|System design|Designing systems that scale and stay up.
+ system-design|System design|Requirements, estimates, building blocks and classic designs.
+ distributed-systems|Distributed systems|Consistency, consensus, partitioning and delivery guarantees.
+ multi-tenancy|Multi-tenancy and RBAC|Isolating customers and modelling permissions.
+devops|DevOps and tooling|Shipping, running and testing software.
+ docker-cicd|Docker, CI/CD and deployment|Images, pipelines, releases and reverse proxies.
+ cloud-kubernetes|Cloud and Kubernetes|Compute, networking, orchestration and reliability.
+ testing|Testing|What to test, at which level, and how.
+ git|Git and collaboration|History, branching, recovery and code review.
+ai|AI engineering|Building products on language models.
+ ai-engineering|AI engineering|Prompting, structured output, RAG, agents, evals and safety.
+career|Behavioral rounds|The human half of the interview.
+ behavioral|Behavioral and HR|Stories about ownership, conflict, failure and growth.

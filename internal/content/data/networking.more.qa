@@ -1,0 +1,8 @@
+? 3 concept What does HTTP keep-alive and connection pooling save?
+The TCP and TLS handshakes and slow start on every request, which often matters more than the request itself.
+
+? 3 concept How do DNS TTLs affect failover?
+Clients keep old answers until the TTL expires, and some ignore it, so DNS failover is not instant.
+
+? 4 design How does a service discover and balance between instances?
+A registry or DNS lists healthy instances; a proxy or client library balances with health checks, least-request choice and outlier ejection.

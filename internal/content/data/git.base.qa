@@ -1,0 +1,15 @@
+? 1 concept Merge vs rebase: when do you use each?
+- A merge preserves history with a merge commit; a rebase replays your commits on top for a linear history. Rebase your local or feature branch onto main, but never rebase shared public branches. Squash-merge PRs to keep main clean.
+
+? 2 concept `git reset` vs `git revert`: how do you recover a lost commit?
+- `reset` moves the branch pointer and rewrites history: `--soft` keeps changes staged, `--mixed` keeps them unstaged, `--hard` discards them. `revert` creates a new commit that undoes an old one, so it's safe on shared branches.
+- `git reflog` lists everywhere HEAD has been; recover with `git branch rescue <sha>`.
+
+? 2 concept Git Flow vs trunk-based development?
+- Git Flow uses long-lived develop and release branches, which suits scheduled releases. Trunk-based development merges short-lived branches into main daily, behind feature flags, which suits CI/CD. Most web teams work trunk-based with PRs.
+
+? 2 scenario You and a teammate changed the same file and have a merge conflict. How do you resolve it?
+- Pull the latest main and understand both changes (ask the teammate if it's unclear). Resolve it keeping both intents, run the tests and the app, then commit. Prevent it with small PRs and frequent rebasing.
+
+? 2 concept Which other Git commands do you use?
+- `stash`; `cherry-pick` (a hotfix onto a release branch); `bisect` (find the commit that introduced a bug); `blame` (for context, not blame); and interactive rebase to tidy commits before opening a PR.

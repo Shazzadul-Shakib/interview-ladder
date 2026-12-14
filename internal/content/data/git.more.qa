@@ -1,0 +1,14 @@
+? 3 concept What is the difference between `fetch` and `pull`?
+`fetch` updates remote-tracking refs only; `pull` fetches then merges or rebases into your branch.
+
+? 3 concept What does interactive rebase let you do?
+Reorder, squash, edit or drop commits before sharing them.
+
+? 3 scenario You committed to the wrong branch. How do you move it?
+Create the right branch or `cherry-pick` the commit there, then reset the wrong branch if it has not been shared.
+
+? 3 concept What is a detached HEAD?
+HEAD points at a commit, not a branch. Commits made there are lost from view unless you create a branch.
+
+? 4 concept How would you keep a huge repository fast?
+Partial and shallow clones, sparse checkout, commit graph, Git LFS for large files and scheduled maintenance.

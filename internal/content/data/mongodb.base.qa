@@ -1,0 +1,40 @@
+? 2 concept Embed vs reference: how do you decide?
+- Embed when data is read together, bounded in size and owned by the parent (an address in a user, line items in an order).
+- Reference when it's unbounded or shared (the messages of a room, products across orders). Remember the 16 MB document limit.
+- Model around your queries, not your entities.
+
+? 2 concept How do indexes work in MongoDB? What is the ESR rule?
+- B-tree indexes, in single, compound, multikey (arrays), text, TTL, unique and partial forms.
+- Compound index order: **E**quality fields, then **S**ort fields, then **R**ange fields, e.g. `{ tenantId: 1, status: 1, createdAt: -1 }`.
+- `explain('executionStats')`: look for `IXSCAN` vs `COLLSCAN`, and documents examined vs returned.
+
+? 2 coding Write an aggregation for total spend per category this month.
+```
+db.transactions.aggregate([
+  { $match: { userId, type: 'expense', date: { $gte: start, $lt: end } } },
+  { $group: { _id: '$category', total: { $sum: '$amount' }, count: { $sum: 1 } } },
+  { $sort: { total: -1 } },
+]);
+```
+- Put `$match` first so it can use an index. Use `$lookup` for joins and `$facet` for several results in one pass.
+
+? 2 concept Does MongoDB support transactions?
+- Yes: multi-document ACID transactions since 4.0 on replica sets, and 4.2 on sharded clusters. Use them for invariants across documents (order plus inventory), but they cost performance; a single-document atomic update (`$inc`, conditional `updateOne`) is often enough.
+
+? 2 concept Explain `populate`, `lean()` and middleware, and how they affect performance.
+- `populate` runs extra queries to fill references. It's convenient but can behave like N+1, so select only the fields you need.
+- `lean()` returns plain objects instead of documents, which is faster for read-only endpoints.
+- `pre('save')`/`post` middleware handles hashing, timestamps and audit. Note that `updateOne` doesn't run save middleware.
+
+? 2 scenario A paginated list using `skip()` gets slow by page 5,000. Why, and how do you fix it?
+- `skip` still walks every skipped document. Use range (cursor) pagination with an index: `find({ _id: { $lt: lastId } }).sort({ _id: -1 }).limit(20)`.
+
+? 3 scenario Design the MongoDB schema for a group chat app.
+- `rooms`: name, topic, ownerId, moderators, createdAt. `messages`: roomId, authorId, text, attachments, createdAt, in its own collection because it's unbounded, indexed `{ roomId: 1, createdAt: -1 }`. `memberships`: roomId, userId, role, bannedAt. `summaries`: roomId, upToMessageId, text.
+
+? 3 concept Explain replica sets and sharding in MongoDB.
+- A replica set is one primary plus secondaries holding copies. If the primary fails, the members elect a new one. Read preference controls whether reads can go to secondaries; write concern `majority` waits until most members have the write.
+- Sharding splits a collection across shards by a shard key, with `mongos` routing queries. Choose a high-cardinality key that matches your queries (`tenantId` + something). A monotonically increasing key like a timestamp sends all writes to one shard, so hash it.
+
+? 2 concept How do you enforce data quality in MongoDB?
+- Mongoose schema validation in the app, Zod at the API boundary, unique and partial indexes for invariants, and optionally a `$jsonSchema` validator on the collection itself so every writer is checked.

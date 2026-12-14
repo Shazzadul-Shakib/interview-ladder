@@ -1,0 +1,38 @@
+? 2 concept What are the Core Web Vitals and their thresholds?
+- **LCP** (Largest Contentful Paint) ≤ 2.5 s, for loading. **INP** (Interaction to Next Paint) ≤ 200 ms, for responsiveness; it replaced FID in March 2024. **CLS** (Cumulative Layout Shift) ≤ 0.1, for visual stability.
+- They're measured at the 75th percentile of real users (field data). Supporting metrics: TTFB, FCP, and TBT in the lab.
+
+? 2 scenario Mobile LCP is 4.5 s. How do you investigate and fix it?
+- Identify the LCP element (Lighthouse, Performance panel) and break its time down: TTFB, resource load delay, load time, render delay.
+- Slow TTFB: caching, ISR or a CDN, faster queries. An image LCP: `next/image` with priority/preload, correct `sizes`, modern formats, no lazy-loading above the fold. A text LCP: font loading (`next/font`), render-blocking CSS and JS.
+
+? 2 scenario Users say buttons feel laggy (INP 450 ms). What do you check?
+- Long tasks on the main thread during the interaction: heavy handlers, big re-renders, synchronous JSON parsing, third-party scripts.
+- Fixes: split up the work (yield with `await`, or `scheduler.yield()` where supported), `useTransition` for non-urgent updates, virtualised lists, memoised expensive children, work moved to a Web Worker, deferred third-party scripts.
+
+? 1 scenario What causes layout shift, and how do you prevent it?
+- Images and iframes without dimensions, ads and embeds, web fonts swapping in, content injected above existing content (banners), animations of layout properties.
+- Fixes: width/height or `aspect-ratio`, reserved space for dynamic slots, `next/font`, skeletons at the final size, animating with `transform`.
+
+? 2 concept How do you reduce JavaScript bundle size?
+- Analyse with `@next/bundle-analyzer`. Move logic into Server Components, code-split heavy client components with `next/dynamic`, import only what you use (tree-shakeable ESM), replace heavy libraries (moment → date-fns or dayjs), avoid barrel files that pull in everything, and lazy-load below-the-fold widgets.
+
+? 2 concept Lab vs field data: which tools do you use?
+- Lab tools (Lighthouse, WebPageTest, DevTools) are controlled and reproducible. Field data (CrUX in PageSpeed Insights, or `web-vitals` and Next's `useReportWebVitals` sent to your analytics) shows real users on real devices. Fix with lab data, prove with field data.
+
+? 2 concept List frontend optimisations you've applied and why each helps.
+- Fewer bytes: compression, code splitting, image optimisation. Fewer round trips: caching, a CDN, preconnect, parallel fetches instead of waterfalls. Less main-thread work: fewer re-renders, virtualisation, debouncing. Earlier rendering: SSR/SSG, streaming, critical CSS.
+
+? 3 scenario How would you load-test an app for 1,000 concurrent users?
+- Set goals: p95 latency, error rate, throughput. Script realistic journeys in k6 or Artillery; ramp up, hold, then spike.
+- Test a production-like environment with realistic data, and watch CPU, memory, event-loop lag, slow DB queries and the connection pool.
+- Fix the top bottleneck, re-run, and compare.
+
+? 2 concept Where can you cache in a full-stack Next.js app, and how is each one invalidated?
+- Browser HTTP cache (`Cache-Control`), CDN/edge cache, the Next.js cache (`'use cache'`, ISR), the client cache (React Query), an app cache (Redis), and the database itself (indexes, materialised views).
+- For each, know how it's invalidated: hashed filenames, `revalidateTag`, `invalidateQueries`, deleting Redis keys, `REFRESH MATERIALIZED VIEW`. Stale data bugs usually come from forgetting one layer.
+
+? 2 scenario Walk me through profiling a slow React page step by step.
+- Reproduce with a production build. In React DevTools Profiler, record the slow interaction and read the flame graph: which components rendered, how long, and why ("Why did this render?" setting).
+- In the Chrome Performance panel, look for long tasks and what's inside them (scripting, layout, third-party code).
+- Fix the biggest cause first (unnecessary re-renders, an expensive calculation, a huge list), then record again and compare.

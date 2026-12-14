@@ -1,0 +1,65 @@
+? 1 concept What is the difference between a stack and a queue?
+A stack is last-in, first-out (undo, call stack). A queue is first-in, first-out (task processing, BFS). Both offer O(1) add and remove when implemented well.
+
+? 1 coding Find the largest number in an array. What is the complexity?
+One pass keeping the best so far: O(n) time, O(1) space. Handle the empty array explicitly; do not start from 0, or all-negative input fails.
+
+? 1 coding How do you detect duplicates in an array?
+Add values to a set and return as soon as one is already there: O(n) time, O(n) space. Sorting first gives O(n log n) time with less extra memory.
+
+? 1 concept What is a binary search tree?
+A tree where every node's left subtree holds smaller keys and the right holds larger ones. Search, insert and delete take O(h): O(log n) when balanced, O(n) when it degenerates into a list.
+
+? 2 coding How do you find a cycle in a linked list without extra memory?
+Floyd's two pointers: one moves one step, one moves two. They meet if there is a cycle. To find its start, move one pointer back to the head and advance both one step at a time.
+
+? 2 concept When do you use a heap?
+When you repeatedly need the smallest or largest item: priority queues, top-K, merging K sorted lists, Dijkstra. Insert and pop are O(log n); peek is O(1).
+
+? 2 coding What is the sliding window technique?
+Keep a window `[left, right]` with running state; expand right, and shrink left while the window is invalid. Each element enters and leaves once, so many substring and subarray problems become O(n).
+
+? 2 coding How do you use prefix sums to count subarrays that sum to k?
+Track the running sum and a map of how often each sum has occurred. At each step add `count[sum - k]`, then record `sum`. O(n), and it works with negative numbers where a sliding window does not.
+
+? 3 concept Compare BFS, DFS and Dijkstra for shortest paths.
+- BFS: shortest path when all edges weigh the same.
+- Dijkstra: non-negative weights, O((V+E) log V) with a heap.
+- DFS does not find shortest paths; use it for connectivity and cycles.
+- Negative edges need Bellman-Ford.
+
+? 3 coding How does topological sort work, and when does it fail?
+Repeatedly remove nodes with in-degree zero (Kahn), decrementing neighbours. If some nodes never reach zero, the graph has a cycle and no ordering exists. Used for builds and task dependencies.
+
+? 3 concept How do you recognise a dynamic programming problem?
+It asks for an optimum or a count, choices overlap, and the best answer is built from best answers to subproblems. Define the state, the transition, base cases and evaluation order, then reduce memory.
+
+? 3 coding Explain union-find and its two optimisations.
+It tracks disjoint sets with parent pointers. **Path compression** flattens trees during find, and **union by rank or size** attaches the smaller tree to the larger. Operations become nearly O(1). Used in Kruskal and connectivity.
+
+? 3 coding What is a monotonic stack, and what does it solve?
+A stack kept increasing or decreasing; popping reveals the next greater or smaller element. Each item is pushed and popped once, so "daily temperatures" and "largest rectangle in a histogram" run in O(n).
+
+? 4 coding Find the median of a data stream.
+Keep a max-heap of the lower half and a min-heap of the upper half, sizes differing by at most one. Insert is O(log n), median O(1). For bounded value ranges, a counting array is faster.
+
+? 4 coding Find the median of two sorted arrays in O(log(min(m, n))).
+Binary search a cut in the shorter array so that the left halves together hold half the elements. The cut is correct when `aLeft <= bRight` and `bLeft <= aRight`. Use infinities at the edges.
+
+? 4 coding Solve the minimum window substring problem.
+Count the needed characters and keep how many are still missing. Expand right; once nothing is missing, shrink left while recording the shortest window. O(n + m).
+
+? 4 coding How do you serialise and deserialise a binary tree?
+Do a pre-order walk, writing a marker for null children. Rebuild by consuming tokens recursively in the same order. O(n) both ways; use an explicit stack if depth can be huge.
+
+? 4 design Design an autocomplete that returns the top 10 completions fast.
+A trie where each node caches its top-k completions makes lookup O(prefix length). Update caches along the path when frequencies change, or rebuild offline and swap. Shard by prefix for large vocabularies.
+
+? 4 coding Sort a file of 100 GB with 4 GB of memory.
+**External merge sort**: read memory-sized chunks, sort each and write it out, then do a k-way merge with a min-heap using buffered reads. I/O dominates, so minimise passes.
+
+? 4 coding Solve the word ladder: fewest one-letter changes from one word to another.
+BFS over words. Index words by wildcard patterns (`h*t`) to find neighbours quickly. **Bidirectional BFS** from both ends cuts the explored frontier dramatically.
+
+? 4 coding How do you find the k-th largest element in average O(n)?
+**Quickselect**: partition around a random pivot and recurse only into the side containing k. Worst case O(n²), made unlikely by random pivots. A size-k min-heap gives O(n log k) and suits streams.

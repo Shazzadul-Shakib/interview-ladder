@@ -1,0 +1,61 @@
+? 2 concept What happens when you type a URL and press Enter?
+- DNS lookup → TCP connection (plus a TLS handshake for HTTPS; HTTP/3 uses QUIC over UDP) → HTTP request → response from the server or CDN.
+- The browser parses HTML into the DOM and CSS into the CSSOM, runs scripts, builds the render tree, then does layout → paint → composite.
+- Mention caching (browser, CDN), redirects, and where Next.js fits in: SSR HTML arrives first, then hydration.
+
+? 2 concept Explain the critical rendering path, and `async` vs `defer`.
+- CSS blocks rendering; classic scripts block parsing.
+- `defer` downloads in parallel and executes in order after parsing. `async` executes as soon as the download finishes, in no guaranteed order, which suits independent scripts such as analytics.
+- Optimise by inlining critical CSS, preloading the LCP image and fonts, and reducing blocking JS.
+
+? 2 concept Reflow vs repaint: what's cheap to animate?
+- Reflow (layout) recalculates geometry. It's triggered by size, position or content changes, and by reading layout right after writing it (layout thrashing).
+- Repaint redraws pixels without layout. `transform` and `opacity` can be handled by the compositor and skip both.
+- Batch DOM reads, then writes, and use `requestAnimationFrame`.
+
+? 1 concept The box model, `box-sizing`, and specificity.
+- Content + padding + border + margin. `box-sizing: border-box` makes width include padding and border.
+- Specificity: inline > id > class/attribute/pseudo-class > element. `!important` overrides; `:where()` has zero specificity; cascade layers (`@layer`) order whole groups of rules.
+
+? 1 concept Flexbox vs Grid: when do you use each?
+- Flex is one-dimensional (a row or a column) and sized by content: navbars, button groups.
+- Grid is two-dimensional and sized by layout: page layouts, dashboards, card grids (`repeat(auto-fill, minmax(240px, 1fr))`).
+
+? 2 concept Why might `z-index` not work?
+- `z-index` only compares elements within the same stacking context. New contexts come from `position` plus `z-index`, `opacity` below 1, `transform`, `filter`, `isolation: isolate` and more.
+- A modal inside a transformed parent can't escape it, so render it in a portal (Radix and Shadcn dialogs do this).
+
+? 2 concept How do you make a React app accessible?
+- Semantic HTML first: `button` for actions, `a` for navigation, labels on inputs, headings in order, landmarks.
+- Keyboard: everything reachable, with visible focus. Modals trap focus and restore it on close; Escape closes them.
+- ARIA only when HTML can't express it (`aria-expanded`, `aria-live` for toasts). Alt text. Colour contrast: WCAG AA asks for 4.5:1 on body text.
+- Test with the keyboard alone, a screen reader, and axe or Lighthouse.
+
+? 1 concept Cookies vs localStorage vs sessionStorage vs IndexedDB.
+- Cookies: about 4 KB, sent with every request to their domain, and can be `HttpOnly` (unreadable by JS), which makes them the right place for session tokens.
+- localStorage: about 5 MB, synchronous, strings only, persistent, readable by any script on the page (an XSS risk). sessionStorage is the same but per tab.
+- IndexedDB: asynchronous, large and structured; use it for offline data.
+
+? 2 concept What is CORS, and how do you fix a CORS error?
+- Browsers block cross-origin reads unless the server sends `Access-Control-Allow-Origin`. Non-simple requests (JSON bodies, custom headers, PUT/DELETE) send a preflight `OPTIONS` request first.
+- Fix it on the server: allow the specific origin, methods and headers. With cookies, use `credentials: 'include'` on the client and `Access-Control-Allow-Credentials: true` with an explicit origin, not `*`.
+- Or avoid it by proxying through the same origin (Next.js rewrites).
+
+? 2 concept Explain HTTP caching headers.
+- `Cache-Control`: `max-age` (browser), `s-maxage` (CDN), `no-store`, `no-cache` (revalidate every time), `stale-while-revalidate`, and `immutable` for hashed assets.
+- Validators: `ETag`/`If-None-Match` and `Last-Modified` lead to a `304 Not Modified`.
+- Typical pattern: hashed static assets cached for a year; HTML cached briefly or revalidated.
+
+? 2 concept HTTP/1.1 vs HTTP/2 vs HTTP/3.
+- HTTP/2 multiplexes streams over one TCP connection and compresses headers, so domain sharding and bundling everything into one file matter less.
+- HTTP/3 runs over QUIC (UDP), avoiding TCP head-of-line blocking, with faster handshakes on poor networks.
+
+? 2 concept How do you build responsive layouts? Media queries, container queries and CSS units.
+- Mobile-first: base styles for small screens, then `@media (min-width: …)` for larger ones. Container queries (`@container`) let a component adapt to the space it's given rather than the whole screen.
+- Units: `rem` for type and spacing (respects user font size), `%` and `fr` for layout, `dvh` instead of `vh` on mobile (browser bars), `clamp()` for fluid sizes.
+- Plus responsive images (`srcset`, `sizes`), and testing on real devices.
+
+? 2 concept Web Workers vs Service Workers. What makes an app a PWA?
+- A Web Worker runs JavaScript off the main thread (no DOM access, talks via `postMessage`), for heavy work like parsing or image processing.
+- A Service Worker sits between your pages and the network for your origin: it can cache responses for offline use, receive push notifications and retry requests in the background. It needs HTTPS.
+- A PWA is a web app with a manifest and a service worker, so it can be installed and work offline.

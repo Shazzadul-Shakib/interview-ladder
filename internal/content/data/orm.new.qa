@@ -1,0 +1,32 @@
+? 1 concept What is an ORM?
+A library mapping database rows to objects and generating SQL for common operations.
+
+? 1 concept What is a migration?
+A versioned schema change applied in order in every environment.
+
+? 1 concept What is a relation in an ORM?
+A declared link such as one-to-many that lets you load related records.
+
+? 1 concept Why use parameterised queries?
+Values are sent separately from SQL, preventing injection.
+
+? 1 concept What is database seeding?
+Loading initial or test data by script, ideally safe to run twice.
+
+? 3 debugging How do you discover N+1 queries?
+Log queries or trace a request and look for the same statement repeated with different ids; assert query counts in tests.
+
+? 3 concept Optimistic versus pessimistic locking with an ORM?
+Optimistic checks a version column on update and retries; pessimistic locks rows with `FOR UPDATE` inside a transaction.
+
+? 4 design How do you do zero-downtime schema changes with an ORM?
+Expand and contract: add the new shape, write both, backfill, switch reads, then remove the old. Review generated SQL.
+
+? 4 scenario The database runs out of connections when the app scales. Fix it.
+Size pools as limit divided by instances, add a transaction pooler, avoid holding connections across external calls and close clients properly.
+
+? 4 design When would you bypass the ORM?
+Reporting, bulk upserts, window functions, locking clauses and hot paths. Keep raw SQL parameterised, typed and tested.
+
+? 4 concept Compare Active Record, Data Mapper and Unit of Work.
+Active Record objects save themselves; a Data Mapper keeps domain objects ignorant of storage; a Unit of Work tracks changes and writes them in one transaction.

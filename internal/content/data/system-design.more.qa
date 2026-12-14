@@ -1,0 +1,5 @@
+? 2 concept What does a cache buy you in a system design?
+Lower latency and less load on the source, at the price of staleness and invalidation work.
+
+? 3 design How do you choose between SQL and NoSQL in a design?
+From access patterns, consistency needs, relations and scale. Start relational unless a specific requirement says otherwise.

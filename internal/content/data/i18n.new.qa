@@ -1,0 +1,35 @@
+? 1 concept Internationalisation versus localisation?
+i18n prepares the software to support many locales; l10n adapts it to one with translations and formats.
+
+? 1 concept Why shouldn't you hard-code user-facing strings?
+They cannot be translated or reviewed in one place. Use message keys in catalogues.
+
+? 1 concept What is a locale?
+A language plus optional region and script, such as `en-GB`, which decides formats as well as words.
+
+? 1 concept Why is UTF-8 the default encoding?
+It covers all of Unicode, is compatible with ASCII and is what the web expects.
+
+? 1 concept Why should dates be stored in UTC?
+One unambiguous instant can be shown in any user's time zone.
+
+? 3 concept What changes for right-to-left languages?
+Set `dir="rtl"`, use logical CSS properties, mirror directional icons but not numbers or media controls, and handle mixed-direction text.
+
+? 3 output Why is `'👍'.length` equal to 2?
+Strings are UTF-16 code units. Count code points with `[...s].length` and user-visible characters with `Intl.Segmenter`.
+
+? 3 concept Why can't you sort names with `<`?
+It compares code units. Use `Intl.Collator` or `localeCompare` with the user's locale.
+
+? 4 design Design a translation workflow for a fast-moving product.
+Keys with context for translators, extraction in CI, a translation management system, pseudo-localisation in staging, fallbacks, and lazy-loaded catalogues per locale.
+
+? 4 scenario A scheduled 09:00 reminder fires at the wrong time after daylight saving. Why?
+The next UTC instant was computed by adding 24 hours. Store local time plus IANA zone and compute each occurrence with the zone's rules, deciding what to do for skipped or repeated hours.
+
+? 4 concept What is Unicode normalisation and when does it matter?
+Visually identical text can have different code points. Normalise to NFC before comparing, searching or enforcing unique usernames, and consider confusable characters.
+
+? 4 design How would you serve localised content with good SEO and caching?
+Locale in the path, `hreflang` and canonical links, no forced IP redirects, cache keyed by URL, and server-rendered translated content.

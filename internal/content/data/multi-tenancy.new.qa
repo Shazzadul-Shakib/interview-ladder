@@ -1,0 +1,32 @@
+? 1 concept What is multi-tenancy?
+One running application serving many customers whose data is kept separate.
+
+? 1 concept What is a role and a permission?
+A permission allows one action; a role is a named set of permissions.
+
+? 1 concept Why must every query be tenant-scoped?
+One missing filter exposes another customer's data.
+
+? 1 concept How can a request identify its tenant?
+By subdomain, custom domain, path or the user's membership, verified on the server.
+
+? 1 concept What is least privilege?
+Giving each user and service only the access it needs.
+
+? 2 concept How do you model users who belong to several organisations?
+A membership table linking user and organisation with the role for that pair.
+
+? 2 concept Where should permission checks live?
+On the server, close to the data, with the UI only reflecting them.
+
+? 2 scenario How do you invite a user to an organisation safely?
+A single-use expiring token bound to the email, role fixed server-side, and acceptance after sign-in with a verified address.
+
+? 4 design Design an authorisation service shared by many products.
+A policy or relationship model, a low-latency check API with caching and consistency tokens, audit logs, schema versioning and safe failure defaults.
+
+? 4 design How would you move a large tenant to a dedicated database with minimal downtime?
+A tenant routing table, bulk copy, change data capture to catch up, verification, a brief write pause, switch and a rollback window.
+
+? 4 design How do you prove tenant isolation to an enterprise customer?
+Database-enforced policies, automated cross-tenant tests, per-tenant keys where needed, audit trails, penetration tests and documented incident handling.

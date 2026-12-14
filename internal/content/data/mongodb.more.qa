@@ -1,0 +1,5 @@
+? 3 concept What limits should you design around in MongoDB documents?
+16 MB per document and poor performance with ever-growing arrays; move unbounded children to their own collection.
+
+? 3 concept How do partial and TTL indexes help?
+Partial indexes cover only matching documents, saving space; TTL indexes delete expired documents automatically.

@@ -1,0 +1,5 @@
+? 4 concept How does generational garbage collection affect JavaScript performance?
+Short-lived objects are cheap to collect in the young generation; objects that survive are promoted and cost more. Unbounded caches and churn in hot loops cause long pauses.
+
+? 3 concept What is a `Proxy` used for?
+It intercepts operations on an object, used for reactivity, validation and mocking.

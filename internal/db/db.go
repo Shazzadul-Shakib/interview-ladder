@@ -33,6 +33,9 @@ var Pool = sync.OnceValues(func() (*pgxpool.Pool, error) {
 		return nil, err
 	}
 	cfg.MaxConns = 10
+	// A new connection to a distant database costs several round trips, so keep it.
+	// (next dev runs one process per route, each with its own small pool.)
+	cfg.MaxConnIdleTime = 4 * time.Minute
 	cfg.ConnConfig.ConnectTimeout = 10 * time.Second
 	// Works through Neon's transaction-mode pooler, which drops prepared statements.
 	cfg.ConnConfig.DefaultQueryExecMode = pgx.QueryExecModeExec

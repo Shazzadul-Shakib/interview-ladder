@@ -1,0 +1,75 @@
+? 1 concept What is the difference between a compiled and an interpreted language?
+A compiler translates the whole program to machine code or bytecode before it runs; an interpreter executes it step by step. Most modern runtimes mix both: **JIT** compilers optimise hot code while the program runs.
+
+? 1 concept What is a variable, and what does its scope mean?
+A variable is a name bound to a value. Its **scope** is the region of code where that name is visible: global, module, function or block.
+
+? 1 concept What is the difference between passing by value and by reference?
+- By value, the function gets a copy, so reassigning it does not affect the caller.
+- By reference, the function gets an alias to the caller's variable.
+- JavaScript, Java and Python pass object references by value: you can mutate the object, but reassigning the parameter changes nothing outside.
+
+? 1 concept What is recursion, and what two parts must a recursive function have?
+A function that calls itself on a smaller input. It needs a **base case** that stops, and a **recursive case** that moves toward it. Without both you get a stack overflow.
+
+? 1 concept What is the difference between an array and a linked list?
+- Array: contiguous memory, O(1) access by index, O(n) insert in the middle.
+- Linked list: nodes with pointers, O(n) access, O(1) insert once you hold the node.
+
+? 1 output What does `0.1 + 0.2 === 0.3` evaluate to in most languages, and why?
+`false`. IEEE 754 binary floating point cannot represent 0.1 or 0.2 exactly, so the sum is `0.30000000000000004`. Compare with a tolerance, or use integers or decimals for money.
+
+? 2 concept What is the difference between the stack and the heap?
+- The **stack** holds call frames and locals; it is fast and freed automatically when a function returns.
+- The **heap** holds data that outlives a call; it is freed by a garbage collector or manually.
+
+? 2 concept How does garbage collection work?
+The runtime finds objects no longer reachable from roots (stack, globals) and frees them. **Mark-and-sweep** traces reachable objects; **generational** collectors scan short-lived objects more often because most die young.
+
+? 2 concept What is the difference between static and dynamic typing, and strong and weak typing?
+Static typing checks types before running; dynamic typing checks while running. Strong or weak describes how readily the language converts types implicitly: Python is dynamic but strong, JavaScript dynamic and fairly weak.
+
+? 2 concept What is a higher-order function?
+A function that takes a function or returns one, such as `map`, `filter`, `reduce` or a decorator. It lets you separate *what* to do from *how* to iterate.
+
+? 2 concept Why is immutability useful?
+Values that never change are safe to share, easy to compare by reference, and make bugs reproducible. The cost is extra allocation, which persistent data structures reduce by sharing unchanged parts.
+
+? 2 scenario Your function works for small inputs but crashes on large ones. What do you check?
+- Recursion depth (rewrite iteratively or with an explicit stack).
+- Memory: building large intermediate arrays instead of streaming.
+- Integer overflow or precision limits.
+- Algorithmic complexity that only shows at scale.
+
+? 3 concept What is the difference between concurrency and parallelism?
+**Concurrency** is structuring work so several tasks make progress over the same period. **Parallelism** is executing them at the same instant on multiple cores. A single-threaded event loop is concurrent but not parallel.
+
+? 3 concept What is a closure, in terms of memory?
+A function value bundled with references to the variables it captured. Those variables move off the stack to the heap and live as long as the function does, which is a common source of leaks.
+
+? 3 concept How does a hash table handle collisions?
+- **Chaining**: each bucket holds a list (or tree) of entries.
+- **Open addressing**: probe for another slot (linear, quadratic, double hashing).
+
+When the load factor passes a threshold the table resizes and rehashes, keeping operations O(1) amortised.
+
+? 3 concept What does amortised O(1) mean for appending to a dynamic array?
+Most appends write to spare capacity. Occasionally the array doubles and copies everything, costing O(n). Spread over n appends the total is O(n), so each is O(1) on average.
+
+? 3 debugging A program gives different results on each run with the same input. What causes this?
+Race conditions on shared state, iteration over unordered maps, uninitialised memory, time or random values, and dependence on completion order of async work. Make the order explicit, or synchronise.
+
+? 4 concept Explain how a JIT compiler optimises a dynamic language, and what causes deoptimisation.
+It profiles running code, assumes observed types and object shapes, and emits specialised machine code with guards. When a guard fails (a new shape, a number becoming a string), it falls back to the interpreter. Consistent object shapes keep code on the fast path.
+
+? 4 scenario Design a memory-efficient way to count unique visitors across billions of events.
+An exact set grows with cardinality. Use **HyperLogLog**: hash each id, keep the maximum leading-zero run per register, and estimate with about 1-2% error in a few kilobytes. Sketches merge, so shards and time windows combine cheaply.
+
+? 4 concept Why can iterating a 2D array row by row be many times faster than column by column?
+CPU caches load whole lines. Row-major iteration reads neighbouring addresses, so most reads hit cache; column order jumps by a full row each step and misses. Big-O is identical; locality is the difference.
+
+? 4 design How would you implement a rate limiter as a library function, thread-safe and without a background timer?
+Use a **token bucket**: store `tokens` and `lastRefill`. On each call, add `(now - lastRefill) * rate` capped at capacity, then take one if available. Guard the two fields with a mutex and use a monotonic clock.
+
+? 4 concept What is tail-call optimisation, and why can't you rely on it everywhere?
+A call in tail position can reuse the current frame, so recursion uses constant stack. JavaScript specifies it but most engines do not implement it, and Go and Python deliberately do not. Convert deep recursion to a loop.

@@ -41,3 +41,25 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+.neon
+
+# agent tooling, reinstall with `npx impeccable install`
+.claude/
+.impeccable/
+
+# go build and test output
+/bin/
+/tmp/
+*.test
+*.out
+*.exe
+
+# logs
+*.log
+
+# editors and operating systems
+.vscode/
+.idea/
+*.swp
+*~
+Thumbs.db

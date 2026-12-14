@@ -1,0 +1,57 @@
+? 1 concept What are the JavaScript primitive types?
+`string`, `number`, `bigint`, `boolean`, `undefined`, `symbol` and `null`. Everything else, including arrays and functions, is an object.
+
+? 1 output What does `typeof null` return and why?
+`"object"`. It is a bug from the first implementation kept for compatibility. Test for null with `value === null`.
+
+? 1 concept What is the difference between `null` and `undefined`?
+`undefined` means a value was never set; `null` is a deliberate "no value". `==` treats them as equal, `===` does not.
+
+? 1 concept What are template literals?
+Backtick strings that interpolate with `${expr}`, can span lines, and support tag functions that process the parts.
+
+? 1 concept What do spread and rest syntax do?
+Spread expands an iterable or object's properties into a new one; rest gathers remaining arguments or properties into one. Both use `...` and copy only one level.
+
+? 2 output What does `[1, 2, 3].map(parseInt)` return?
+> [1, 2, 3].map(parseInt)
+`[1, NaN, NaN]`. `map` passes `(value, index)`, and `parseInt` takes the index as the radix.
+
+? 2 concept What is the difference between a function declaration and an arrow function?
+Arrows have no own `this`, `arguments` or `prototype`, cannot be used with `new`, and are not hoisted with a value.
+
+? 2 concept How does `async` error handling differ from synchronous `try/catch`?
+`try/catch` only catches rejections you `await`. A promise returned without await escapes the block, and unhandled rejections can crash a Node process.
+
+? 3 concept What is the difference between `Promise.resolve().then()` and `queueMicrotask`?
+Both queue microtasks in order. `queueMicrotask` avoids creating a promise, and an exception it throws is reported as an uncaught error rather than a rejection.
+
+? 3 concept How do `WeakRef` and `FinalizationRegistry` work, and why avoid them mostly?
+`WeakRef` holds an object without keeping it alive; the registry runs a callback some time after collection. Timing is unpredictable, so never put required cleanup there.
+
+? 3 concept What are property descriptors?
+Each property has `value` or `get`/`set`, plus `writable`, `enumerable` and `configurable`. `Object.defineProperty` sets them; `Object.freeze` makes a shallow object unchangeable.
+
+? 3 coding How do you cancel an in-flight async operation?
+Pass an `AbortSignal` from an `AbortController`. `fetch` supports it, and your own code should check `signal.aborted` or listen for `abort`. `AbortSignal.timeout(ms)` adds deadlines.
+
+? 4 output In what order does this log?
+> async function a() { await b(); console.log('a'); }
+> async function b() { console.log('b'); }
+> setTimeout(() => console.log('t'));
+> a();
+> Promise.resolve().then(() => console.log('p'));
+> console.log('s');
+`b s a p t`. `b` runs synchronously inside `a`. The continuation after `await` is queued before the later `then`, both microtasks run before the timer.
+
+? 4 concept How do V8 hidden classes and inline caches affect performance?
+Objects with the same properties added in the same order share a hidden class, so property access sites can cache offsets. Adding or deleting properties later makes sites polymorphic or slow.
+
+? 4 coding Implement a simplified promise. What rules must `then` follow?
+State moves once from pending to fulfilled or rejected; `then` returns a new promise; callbacks run asynchronously; a returned thenable is adopted; a thrown error rejects; and resolving a promise with itself is a TypeError.
+
+? 4 design How would you keep a heavy computation from freezing the UI?
+Measure first. Move pure work to a **Web Worker** and transfer buffers rather than copying. If it must stay on the main thread, split it and yield with `scheduler.yield()` or `setTimeout`, and allow cancellation.
+
+? 4 coding Implement `deepEqual`. Which edge cases matter?
+Compare with `Object.is` first; then check prototypes, keys and recurse. Handle `NaN`, `-0`, Dates, RegExps, Maps, Sets, symbol keys and cycles with a `WeakMap` of visited pairs.

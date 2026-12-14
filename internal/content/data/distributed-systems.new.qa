@@ -1,0 +1,71 @@
+? 1 concept What is a distributed system?
+Independent computers cooperating over a network to appear as one service.
+
+? 1 concept Why is a network call different from a function call?
+It is slow, can fail, can time out with unknown outcome and may be delivered twice.
+
+? 1 concept What is replication for?
+Availability, durability and read scaling.
+
+? 1 concept What is sharding?
+Splitting data across machines by a key so each holds part of it.
+
+? 1 concept What is a message queue?
+A buffer that lets producers and consumers work independently.
+
+? 1 concept Why set timeouts on every remote call?
+Without them, one slow dependency ties up resources until the whole service stops.
+
+? 2 concept What is eventual consistency?
+Replicas may differ briefly but converge if writes stop.
+
+? 2 concept Synchronous versus asynchronous replication?
+Synchronous waits for replicas, safer and slower; asynchronous is fast and can lose recent writes on failover.
+
+? 2 concept How should retries be done?
+Only for retryable errors on idempotent operations, with exponential backoff, jitter and a limit.
+
+? 2 concept What is a circuit breaker?
+After repeated failures it stops calling a dependency for a while, then probes, protecting both sides.
+
+? 2 concept What is consistent hashing?
+Keys and nodes sit on a ring, so adding or removing a node moves only a small share of keys. Virtual nodes even the load.
+
+? 2 concept What is a dead-letter queue?
+Where messages go after repeated failures, for inspection and replay.
+
+? 3 concept How do quorums work?
+With N replicas, write to W and read from R. If `R + W > N`, reads overlap the latest write, though concurrent writes and failures still need handling.
+
+? 3 concept What does Raft do?
+It keeps a replicated log: nodes elect a leader by term, the leader appends entries and commits them once a majority has them.
+
+? 3 concept What is the transactional outbox?
+Write data and an event row in one local transaction, then publish from the table, avoiding lost or phantom messages.
+
+? 3 concept Saga versus two-phase commit?
+2PC locks participants until a coordinator decides and blocks if it dies. A saga is a series of local transactions with compensations: available but not isolated.
+
+? 3 concept What do Lamport and vector clocks give you?
+Ordering without trusting wall clocks. Lamport respects causality; vector clocks can also detect concurrent events.
+
+? 3 scenario A consumer processes some messages twice. Is that a bug?
+It is expected with at-least-once delivery. Make effects idempotent with a dedup key stored in the same transaction.
+
+? 4 concept Why is a distributed lock with a TTL unsafe alone, and what fixes it?
+A paused holder can wake after expiry and still write. Use a **fencing token**: a rising number that storage checks and rejects when stale.
+
+? 4 concept What is split brain and how do systems prevent it?
+Two leaders after a partition. Require a majority quorum to act, use terms or epochs and fence the old leader.
+
+? 4 concept Linearisability versus serialisability?
+Linearisability: single-object operations appear instantaneous and respect real time. Serialisability: transactions behave as some serial order. Strict serialisability is both.
+
+? 4 design How would you generate unique, roughly ordered ids at scale?
+Snowflake-style timestamp, machine id and sequence, or UUIDv7. Handle clock regression and remember that order is only approximate.
+
+? 4 design How do you design for multi-region writes?
+Prefer a home region per record; otherwise accept conflicts with CRDTs or defined merge rules, or pay latency for global consensus. Plan failover and data residency.
+
+? 4 scenario A small slowdown turned into a full outage. Explain the cascade and prevention.
+Retries and queued requests multiply load on a slow dependency. Use timeouts, retry budgets, bounded queues, load shedding, bulkheads and circuit breakers.

@@ -1,6 +1,7 @@
 // Package content holds the editorial question bank and loads it into the database.
 //
-// Questions live in data/<topic>.<anything>.qa. A question starts with
+// New or changed questions go in data/<topic>.<anything>.qa; once migrated, the
+// database keeps them and the file may be deleted. A question starts with
 // "? <level 1-4> <kind> <title>"; lines starting "> " are the question's code
 // sample and every other line is the model answer in Markdown.
 package content
@@ -19,7 +20,7 @@ import (
 	"github.com/yuin/goldmark"
 )
 
-//go:embed data/*.qa topics.txt
+//go:embed all:data topics.txt
 var files embed.FS
 
 // Levels are the names of question levels 1-4.

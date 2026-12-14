@@ -8,13 +8,13 @@ community contributions. One Next.js project; the API is written in Go.
 
 ## Run it
 
-Needs Node 22+, Go 1.26+ and Docker.
+Needs Node 22.18+, Go 1.26+ and a Postgres database (for example, a Neon development branch).
 
 ```sh
 npm install
 cp .env.example .env
-npm run db:up     # local Postgres
-npm run migrate   # schema and question bank
+# set DATABASE_URL in .env to your database
+npm run migrate   # schema, topics and any questions in the .qa files
 npm run dev       # http://localhost:3000
 ```
 
@@ -37,7 +37,7 @@ Sign in locally with any name (`DEV_LOGIN=true`).
 | `src/app/` | Pages |
 | `src/app/api/[...path]/route.go` | Hands every `/api` request to the Go router |
 | `internal/api/` | The API; endpoints are listed in `router.go` |
-| `internal/content/data/` | The question bank, one or more `.qa` files per topic |
+| `internal/content/data/` | `.qa` files with questions to add or update |
 | `internal/content/topics.txt` | Tracks and topics |
 | `internal/db/migrations/` | Database schema |
 
@@ -50,8 +50,16 @@ Append to a file named `<topic>.<anything>.qa`, then run `npm run migrate`:
 A function together with the variables it captured.
 ```
 
-The number is the level (1 Basic, 2 Mid, 3 Advanced, 4 FAANG). Editing a title creates a new
-question and archives the old one.
+The number is the level (1 Basic, 2 Mid, 3 Advanced, 4 FAANG).
+
+The database holds the question bank. Once a migration has succeeded you can delete the `.qa`
+file; keep `data/.gitkeep`. Migrating never removes questions. A question with the same topic and
+title as an existing one updates it, and a changed title adds a second question. A new, empty
+database gets only the questions that are in the files, so restore those from a backup:
+
+```sh
+pg_dump "$DATABASE_URL_UNPOOLED" > backup.sql
+```
 
 ## Check
 

@@ -14,7 +14,9 @@ there is one data layer. The cost is one local request per read.
 **Four levels** (Basic, Mid, Advanced, FAANG), as the owner asked, instead of the brief's five.
 The schema still allows five.
 
-**The question bank is text files in the repo**, loaded by `npm run migrate`.
+**The database holds the question bank**, as the owner asked. `.qa` files only add or update
+questions when `npm run migrate` runs, so database backups are the only full copy once the files
+are deleted.
 
 **Community questions publish at once.** Reports and moderators handle abuse; there is a daily
 limit of 30 contributions.

@@ -85,15 +85,15 @@ export function Settings({ user, then }: { user: User; then?: string }) {
         <label className="block font-bold">Daily goal (answers)<input name="dailyGoal" type="number" min={1} max={200} defaultValue={user.dailyGoal} className="field mt-1 font-normal" /></label>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="profilePublic" defaultChecked={user.profilePublic} className="size-5" />Public profile</label>
         <label className="flex min-h-11 items-center gap-3"><input type="checkbox" name="onLeaderboard" defaultChecked={user.onLeaderboard} className="size-5" />Show me on the leaderboard</label>
-        <div className="flex flex-wrap items-center gap-3">
-          <button className="btn btn-primary" disabled={busy}>{then ? "Save and continue" : "Save"}</button>
+        <div className="actions">
           {then && <Link href={then} className="btn btn-quiet">Skip for now</Link>}
+          <button className="btn btn-primary" disabled={busy}>{then ? "Save and continue" : "Save"}</button>
         </div>
-        <p role="status" className="text-sm text-muted">{message}</p>
+        <p role="status" className="text-right text-sm text-muted">{message}</p>
       </form>
-      <div className="flex flex-wrap gap-3">
-        <SignOut />
+      <div className="actions">
         <button className="btn text-danger" disabled={busy} onClick={() => confirm("Delete your account and progress? This cannot be undone.") && submit(async () => { await send("DELETE", "/api/me"); location.assign("/"); })}>Delete account</button>
+        <SignOut />
       </div>
     </div>
   );
@@ -124,8 +124,8 @@ export function Contribute({ topics, topic, level }: { topics: { slug: string; t
       <label className="block font-bold">Question<input name="title" required minLength={10} maxLength={250} className="field mt-1 font-normal" /></label>
       <div className="space-y-1"><p className="font-bold">Details (optional)</p><Editor label="Question details" onChange={setBody} /></div>
       <div className="space-y-1"><p className="font-bold">Your answer (optional)</p><Editor label="Answer" onChange={setAnswer} /></div>
-      <button className="btn btn-primary" disabled={busy}>Publish question</button>
-      <p role="alert" className="text-danger">{message}</p>
+      <div className="actions"><button className="btn btn-primary" disabled={busy}>Publish question</button></div>
+      <p role="alert" className="text-right text-danger">{message}</p>
     </form>
   );
 }
@@ -149,7 +149,7 @@ export function Resolve({ id }: { id: string }) {
   const { busy, message, submit } = useSubmit();
   const act = (action: string) => submit(async () => { await send("POST", `/api/moderation/${id}`, { action }); router.refresh(); });
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="actions">
       <button className="btn text-danger" disabled={busy} onClick={() => act("hide")}>Hide content</button>
       <button className="btn" disabled={busy} onClick={() => act("dismiss")}>Dismiss</button>
       <p role="status" className="text-sm text-danger">{message}</p>

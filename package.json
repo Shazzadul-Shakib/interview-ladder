@@ -8,12 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "migrate": "node scripts/migrate.mjs",
-    "db:up": "docker compose up -d --wait db"
+    "migrate": "node scripts/migrate.mts"
   },
   "dependencies": {
-    "@neon/config": "^1.14.20",
-    "@neon/env": "^2.1.23",
     "@tiptap/extension-highlight": "^3.35.2",
     "@tiptap/pm": "^3.35.2",
     "@tiptap/react": "^3.35.2",

@@ -1,8 +1,0 @@
-? 3 concept What is the difference between `preload`, `prefetch` and `preconnect`?
-`preload` fetches something needed now, `prefetch` something likely next, `preconnect` sets up the connection early.
-
-? 3 concept How does event passive mode help scrolling?
-A passive listener promises not to call `preventDefault`, so the browser can scroll without waiting for your code.
-
-? 3 concept What does `IntersectionObserver` do?
-Reports when elements enter or leave a viewport without scroll handlers: lazy loading and infinite lists.

@@ -28,7 +28,7 @@ function useAction() {
   return { busy, message, run };
 }
 
-const Status = ({ text }: { text: string }) => <p role="status" className="text-sm text-muted">{text}</p>;
+const Status = ({ text }: { text: string }) => <p role="status" className="text-right text-sm text-muted empty:absolute">{text}</p>;
 
 export function Reveal({ id, state, signedIn, children, after }: { id: string; state: string | null; signedIn: boolean; children: React.ReactNode; after?: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -41,19 +41,19 @@ export function Reveal({ id, state, signedIn, children, after }: { id: string; s
     });
   return (
     <div className="space-y-4">
-      {!open && <button className="btn btn-accent" onClick={() => setOpen(true)}>Show answer</button>}
+      {!open && <div className="actions"><button className="btn btn-accent" onClick={() => setOpen(true)}>Show answer</button></div>}
       {/* Always in the HTML, so search engines can read it. */}
       <div hidden={!open} className="space-y-4">
         {children}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="actions">
+          <button className="btn btn-quiet" onClick={() => setOpen(false)}>Hide answer</button>
           {signedIn && (
             <>
-          <button className="btn btn-primary" disabled={busy} onClick={() => mark("got")}>Got it</button>
-          <button className="btn" disabled={busy} onClick={() => mark("again")}>Review again</button>
-          {state && <button className="btn btn-quiet" disabled={busy} onClick={() => run(async () => { await send("DELETE", `/api/progress/${id}`); })}>Clear mark</button>}
+              {state && <button className="btn btn-quiet" disabled={busy} onClick={() => run(async () => { await send("DELETE", `/api/progress/${id}`); })}>Clear mark</button>}
+              <button className="btn" disabled={busy} onClick={() => mark("again")}>Review again</button>
+              <button className="btn btn-primary" disabled={busy} onClick={() => mark("got")}>Got it</button>
             </>
           )}
-          <button className="btn btn-quiet" onClick={() => setOpen(false)}>Hide answer</button>
         </div>
         {after}
       </div>
@@ -87,7 +87,7 @@ export function Report({ type, id }: { type: "question" | "answer"; id: string }
   return (
     <details className="text-sm">
       <summary className="flex min-h-11 cursor-pointer items-center gap-1 text-muted"><Flag aria-hidden className="size-4" />Report</summary>
-      <form className="mt-2 flex flex-wrap gap-2" onSubmit={(e) => {
+      <form className="actions mt-2" onSubmit={(e) => {
         e.preventDefault();
         const reason = new FormData(e.currentTarget).get("reason");
         run(async () => { await send("POST", "/api/reports", { type, id, reason }); return "Thanks. A moderator will look."; });
@@ -111,7 +111,7 @@ export function Note({ questionId, initial }: { questionId: string; initial: str
       <summary className="min-h-8 cursor-pointer font-bold">My private note</summary>
       <div className="mt-3 space-y-3">
         <Editor label="Private note" initial={initial} onChange={setBody} />
-        <button className="btn" disabled={busy} onClick={() => run(async () => { await send("PUT", `/api/questions/${questionId}/note`, { body }); return "Note saved."; })}>Save note</button>
+        <div className="actions"><button className="btn" disabled={busy} onClick={() => run(async () => { await send("PUT", `/api/questions/${questionId}/note`, { body }); return "Note saved."; })}>Save note</button></div>
         <Status text={message} />
       </div>
     </details>
@@ -126,7 +126,7 @@ export function AnswerForm({ questionId, initial }: { questionId: string; initia
       <summary className="min-h-8 cursor-pointer font-bold">{initial ? "Edit your answer" : "Add your answer"}</summary>
       <div className="mt-3 space-y-3">
         <Editor label="Your answer" initial={initial} onChange={setBody} />
-        <button className="btn btn-primary" disabled={busy || !body} onClick={() => run(async () => { await send("PUT", `/api/questions/${questionId}/answer`, { body }); return "Your answer is published."; })}>Publish answer</button>
+        <div className="actions"><button className="btn btn-primary" disabled={busy || !body} onClick={() => run(async () => { await send("PUT", `/api/questions/${questionId}/answer`, { body }); return "Your answer is published."; })}>Publish answer</button></div>
         <Status text={message} />
       </div>
     </details>

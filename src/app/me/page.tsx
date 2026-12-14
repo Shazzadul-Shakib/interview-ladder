@@ -32,9 +32,9 @@ export default async function Dashboard() {
           <p className="text-sm text-muted">{resume ? "Pick up where you left off" : "Start here"}</p>
           <h2 className="mt-1 text-2xl font-semibold">{nextUp.title}</h2>
           <p className="mt-1 font-mono text-xs text-muted">{nextUp.known} of {nextUp.total} known</p>
-          <div className="mt-5 flex flex-wrap gap-3">
-            <Link href={`/learn/${nextUp.slug}`} className="btn btn-primary">Continue</Link>
+          <div className="actions mt-5">
             {d.stats.due > 0 && <Link href="/practice?scope=due" className="btn">Review {d.stats.due} due</Link>}
+            <Link href={`/learn/${nextUp.slug}`} className="btn btn-primary">Continue</Link>
           </div>
         </section>
       )}

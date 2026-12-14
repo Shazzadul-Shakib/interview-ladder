@@ -1,8 +1,0 @@
-? 3 concept What is a long task and why does it matter?
-Main-thread work over 50 ms that delays input handling. Break it up, defer it or move it to a worker.
-
-? 3 concept How do HTTP caching and hashed filenames work together?
-Hashed assets can be cached forever as `immutable`; the HTML that references them is revalidated.
-
-? 3 concept How do fonts affect Core Web Vitals?
-They can delay text paint and shift layout. Self-host, subset, preload the main one and use a metric-matched fallback.

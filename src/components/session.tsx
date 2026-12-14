@@ -87,16 +87,16 @@ export function Session({ cards, mode, again }: { cards: Card[]; mode: "flashcar
             <Link href={`/q/${card.slug}`} className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-4">Open question</Link>
           </div>
         )}
-        <div className="mt-auto flex flex-wrap gap-3">
+        <div className="actions mt-auto">
+          <button className="btn border-transparent bg-transparent" onClick={next}>Skip</button>
           {shown ? (
             <>
-              <button className="btn btn-primary" onClick={() => mark("got")}>Got it</button>
               <button className="btn" onClick={() => mark("again")}>Review again</button>
+              <button className="btn btn-primary" onClick={() => mark("got")}>Got it</button>
             </>
           ) : (
             <button className="btn btn-accent" onClick={() => setShown(true)}>Show answer</button>
           )}
-          <button className="btn border-transparent bg-transparent" onClick={next}>Skip</button>
         </div>
       </div>
       <p className="hidden text-sm text-muted sm:block">Keyboard: Space shows the answer · G got it · R review again · N skip</p>

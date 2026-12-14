@@ -41,9 +41,9 @@ export default async function QuestionPage({ params }: PageProps<"/q/[slug]">) {
         {q.body && <div className="prose" dangerouslySetInnerHTML={{ __html: q.body }} />}
         {signedIn && (
           <div className="flex flex-wrap gap-2">
+            {q.source === "community" && (q.mine || staff) && <Remove path={`/api/questions/${q.id}`} label="Delete question" to={`/learn/${q.topicSlug}`} />}
             <Like type="question" id={q.id} likes={q.likes} liked={q.liked} />
             <BookmarkButton id={q.id} bookmarked={q.bookmarked} />
-            {q.source === "community" && (q.mine || staff) && <Remove path={`/api/questions/${q.id}`} label="Delete question" to={`/learn/${q.topicSlug}`} />}
           </div>
         )}
       </header>
@@ -58,8 +58,8 @@ export default async function QuestionPage({ params }: PageProps<"/q/[slug]">) {
             <div className="prose" dangerouslySetInnerHTML={{ __html: a.body }} />
             {signedIn && (
               <div className="mt-4 flex flex-wrap items-start gap-2">
-                <Like type="answer" id={a.id} likes={a.likes} liked={a.liked} />
                 {!a.editorial && (a.mine || staff) && <Remove path={`/api/answers/${a.id}`} label="Delete answer" />}
+                <Like type="answer" id={a.id} likes={a.likes} liked={a.liked} />
                 <Report type="answer" id={a.id} />
               </div>
             )}

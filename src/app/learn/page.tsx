@@ -5,7 +5,7 @@ import { Level, Meter, Title } from "@/components/ui";
 import { api, getMe } from "@/lib/api";
 import type { Topic } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Learn", description: "Interview questions by topic, from Basic to FAANG." };
+export const metadata: Metadata = { title: "Learn", description: "Interview questions by topic, from Basic to FAANG.", alternates: { canonical: "/learn" } };
 
 export default async function Learn() {
   const [me, { topics }] = await Promise.all([getMe(), api<{ topics: Topic[] }>("/api/catalog")]);

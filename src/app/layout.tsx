@@ -6,7 +6,7 @@ import { ThemeProvider } from "next-themes";
 import { Backdrop } from "@/components/backdrop";
 import { BottomNav, TopBar } from "@/components/nav";
 import { getMe } from "@/lib/api";
-import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import type { Me } from "@/lib/types";
 import "./globals.css";
 
@@ -14,10 +14,13 @@ const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.APP_ORIGIN || "http://localhost:3000"),
+  metadataBase: new URL(SITE_URL),
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: SITE_TAGLINE,
-  openGraph: { siteName: SITE_NAME, description: SITE_TAGLINE, type: "website" },
+  applicationName: SITE_NAME,
+  verification: { google: "WFz1ZVJZCdOCcnnFPAfqUau5Vrd7CCfMHOTB9X1M4f8" }, // Search Console ownership
+  openGraph: { siteName: SITE_NAME, type: "website", locale: "en_US" },
+  twitter: { card: "summary_large_image" },
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

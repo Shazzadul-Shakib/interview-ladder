@@ -1,9 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+import { JsonLd } from "@/components/json-ld";
 
 import { Level, Meter, Stat, Title } from "@/components/ui";
 import { api, getMe } from "@/lib/api";
-import { SITE_TAGLINE } from "@/lib/site";
+import { SITE_NAME, SITE_TAGLINE, SITE_URL } from "@/lib/site";
 import { type Topic } from "@/lib/types";
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const STEPS = [
   ["Pick a topic", "Start at Basic and climb to FAANG."],
@@ -37,6 +42,7 @@ export default async function Home() {
 
   return (
     <div className="space-y-20">
+      <JsonLd data={{ "@type": "WebSite", name: SITE_NAME, description: SITE_TAGLINE, url: SITE_URL }} />
       <section className="pt-6 sm:pt-14">
         <h1 className="max-w-3xl text-4xl leading-[1.1] font-semibold sm:text-6xl">{SITE_TAGLINE}</h1>
         <p className="mt-5 max-w-xl text-lg text-muted">
@@ -107,7 +113,7 @@ export default async function Home() {
                   <p className="text-sm text-muted">{t.trackSummary}</p>
                   <ul className="mt-1 flex flex-wrap gap-x-4">
                     {list.map((x) => (
-                      <li key={x.slug}><Link href={`/learn/${x.slug}`} className="inline-flex min-h-9 items-center text-sm underline-offset-4 hover:text-accent hover:underline">{x.title}</Link></li>
+                      <li key={x.slug}><Link href={`/learn/${x.slug}`} className="inline-flex min-h-9 items-center text-sm underline-offset-4 hover:text-accent hover:underline">{x.title}<span className="sr-only"> interview questions</span></Link></li>
                     ))}
                   </ul>
                 </div>

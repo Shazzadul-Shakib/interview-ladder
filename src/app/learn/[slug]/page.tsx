@@ -2,6 +2,7 @@ import { Check, Heart, RotateCcw } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { Breadcrumbs } from "@/components/json-ld";
 import { Level, Meter, Title } from "@/components/ui";
 import { api, getMe } from "@/lib/api";
 import { LEVELS, type QuestionRow } from "@/lib/types";
@@ -12,7 +13,8 @@ const load = (slug: string) => api<Data>(`/api/topics/${encodeURIComponent(slug)
 
 export async function generateMetadata({ params }: PageProps<"/learn/[slug]">): Promise<Metadata> {
   const { topic } = await load((await params).slug);
-  return { title: `${topic.title} interview questions`, description: topic.summary };
+  // One address for every level filter.
+  return { title: `${topic.title} interview questions`, description: topic.summary, alternates: { canonical: `/learn/${topic.slug}` } };
 }
 
 export default async function TopicPage({ params, searchParams }: PageProps<"/learn/[slug]">) {
@@ -25,6 +27,7 @@ export default async function TopicPage({ params, searchParams }: PageProps<"/le
 
   return (
     <div className="space-y-6">
+      <Breadcrumbs trail={[["Learn", "/learn"], [topic.title, `/learn/${topic.slug}`]]} />
       <header>
         <p className="text-sm text-muted"><Link href="/learn" className="underline underline-offset-4">Learn</Link> · {topic.track}</p>
         <h1 className="mt-1 text-3xl font-bold sm:text-4xl">{topic.title}</h1>

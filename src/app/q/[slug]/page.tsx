@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { AnswerForm, BookmarkButton, Like, Note, Remove, Report, Reveal } from "@/components/question-actions";
+import { Breadcrumbs } from "@/components/json-ld";
 import { Level, Title } from "@/components/ui";
 import { api, getMe } from "@/lib/api";
 import type { Answer, Question } from "@/lib/types";
@@ -11,9 +12,22 @@ type Data = { question: Question; answers: Answer[]; prev: Link_; next: Link_ };
 
 const load = (slug: string) => api<Data>(`/api/questions/${encodeURIComponent(slug)}`);
 
+const ENTITIES: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&amp;": "&" };
+
+/** The start of an answer as plain text, cut at a word for a search result. */
+function excerpt(html: string) {
+  const text = html.replace(/<[^>]+>/g, " ").replace(/&(lt|gt|quot|#39|amp);/g, (e) => ENTITIES[e]).replace(/\s+/g, " ").trim();
+  return text.length <= 155 ? text : `${text.slice(0, text.lastIndexOf(" ", 154))}…`;
+}
+
 export async function generateMetadata({ params }: PageProps<"/q/[slug]">): Promise<Metadata> {
-  const { question } = await load((await params).slug);
-  return { title: question.title.replaceAll("`", ""), description: `${question.topic} interview question with a model answer.` };
+  const { question: q, answers } = await load((await params).slug);
+  const answer = answers.find((a) => a.editorial) ?? answers[0];
+  return {
+    title: q.title.replaceAll("`", ""),
+    description: (answer && excerpt(answer.body)) || `${q.topic} interview question with a model answer.`,
+    alternates: { canonical: `/q/${q.slug}` },
+  };
 }
 
 export default async function QuestionPage({ params }: PageProps<"/q/[slug]">) {
@@ -25,6 +39,7 @@ export default async function QuestionPage({ params }: PageProps<"/q/[slug]">) {
 
   return (
     <article key={q.id} className="mx-auto max-w-3xl space-y-6">
+      <Breadcrumbs trail={[["Learn", "/learn"], [q.topic, `/learn/${q.topicSlug}`], [q.title.replaceAll("`", ""), `/q/${q.slug}`]]} />
       <header className="space-y-3">
         <p className="text-sm text-muted">
           <Link href="/learn" className="underline underline-offset-4">Learn</Link> ·{" "}

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
+import { SITE_URL } from "@/lib/site";
+
 export default function robots(): MetadataRoute.Robots {
-  const base = process.env.APP_ORIGIN || "http://localhost:3000";
-  return { rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/me", "/settings", "/practice"] }, sitemap: `${base}/sitemap.xml` };
+  return { rules: { userAgent: "*", allow: "/", disallow: ["/api/", "/me", "/settings", "/practice"] }, sitemap: `${SITE_URL}/sitemap.xml` };
 }

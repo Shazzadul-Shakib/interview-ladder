@@ -15,7 +15,7 @@ export type DeckCard = {
   answer: string; // trusted editorial HTML, sanitised on the server
 };
 
-const FLY_MS = 280;
+const FLY_MS = 170;
 const SWIPE_PX = 90;
 
 /**
@@ -44,13 +44,10 @@ export function TopicDeck({ cards }: { cards: DeckCard[] }) {
       requestAnimationFrame(() => requestAnimationFrame(() => setJump(-1)));
     }, FLY_MS);
   }
-  const previous = () => {
-    if (!leaving && n > 1) setFront((f) => (f - 1 + n) % n);
-  };
 
   function transform(offset: number) {
     if (offset === 0) {
-      if (leaving) return `translateX(${leaving * 120}%) rotate(${leaving * 12}deg)`;
+      if (leaving) return `translateX(${leaving * 125}%) rotate(${leaving * 10}deg)`;
       return `translateX(${dx}px) rotate(${dx / 30}deg)`;
     }
     const k = Math.min(offset, 3);
@@ -68,7 +65,7 @@ export function TopicDeck({ cards }: { cards: DeckCard[] }) {
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === "ArrowRight") next(1);
-        if (e.key === "ArrowLeft") previous();
+        if (e.key === "ArrowLeft") next(-1);
       }}
       className="mt-16 rounded-3xl outline-offset-8"
     >
@@ -116,16 +113,17 @@ export function TopicDeck({ cards }: { cards: DeckCard[] }) {
                 gridArea: "1 / 1",
                 transform: transform(offset),
                 transformOrigin: "50% 100%",
-                opacity: offset === 0 ? (leaving ? 0 : 1) : offset > 2 ? 0 : 1 - offset * 0.12,
+                // The card that just left starts invisible at the back and fades in; cards behind stay solid.
+                opacity: i === jump || offset > 2 ? 0 : 1,
                 zIndex: n - offset,
                 transition:
                   dragging || i === jump
                     ? "none"
-                    : `transform ${FLY_MS}ms cubic-bezier(0.16,1,0.3,1), opacity ${FLY_MS}ms`,
+                    : `transform ${FLY_MS}ms cubic-bezier(0.4,0,0.2,1), opacity ${FLY_MS}ms`,
                 touchAction: "pan-y",
                 pointerEvents: active ? "auto" : "none",
               }}
-              className="card flex h-[34rem] cursor-grab flex-col overflow-hidden p-0! text-left select-none active:cursor-grabbing md:h-[26rem]"
+              className={`card flex h-[34rem] cursor-grab flex-col overflow-hidden p-0! text-left select-none active:cursor-grabbing md:h-[26rem] *:transition-opacity *:duration-150 ${active ? "" : "*:opacity-0"}`}
             >
               <figcaption className="flex items-center justify-between gap-4 border-b border-border px-5 py-3 text-sm sm:px-8">
                 <span className="font-medium">{c.topic}</span>
@@ -161,13 +159,23 @@ export function TopicDeck({ cards }: { cards: DeckCard[] }) {
         })}
       </div>
       <div className="flex items-center justify-center gap-4">
-        <button type="button" className="btn size-11 p-0!" onClick={previous} aria-label="Previous card">
+        <button
+          type="button"
+          className="btn size-11 p-0!"
+          onClick={() => next(-1)}
+          aria-label="Next card, sliding left"
+        >
           <ArrowLeft aria-hidden className="size-4" />
         </button>
         <p role="status" className="min-w-16 text-center font-mono text-sm text-muted">
           {front + 1} / {n}
         </p>
-        <button type="button" className="btn size-11 p-0!" onClick={() => next(1)} aria-label="Next card">
+        <button
+          type="button"
+          className="btn size-11 p-0!"
+          onClick={() => next(1)}
+          aria-label="Next card, sliding right"
+        >
           <ArrowRight aria-hidden className="size-4" />
         </button>
       </div>

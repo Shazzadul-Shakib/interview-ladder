@@ -114,14 +114,27 @@ func review(r *req) (any, error) {
 		return nil, err
 	}
 	interval, ease := 0, 2.5
-	var firstKnown *time.Time
-	err = tx.QueryRow(ctx, `SELECT interval_days, ease::float8, first_known_at FROM progress WHERE user_id=$1 AND question_id=$2 FOR UPDATE`,
-		r.user.ID, in.QuestionID).Scan(&interval, &ease, &firstKnown)
+	var state string
+	var dueAt, firstKnown *time.Time
+	err = tx.QueryRow(ctx, `SELECT interval_days, ease::float8, state, due_at, first_known_at FROM progress WHERE user_id=$1 AND question_id=$2 FOR UPDATE`,
+		r.user.ID, in.QuestionID).Scan(&interval, &ease, &state, &dueAt, &firstKnown)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return nil, err
 	}
+	// "Got it" on a card that is already known and not yet due changes nothing,
+	// so clicking again cannot push the next review further out.
+	if got && state == "known" && dueAt != nil && dueAt.After(now) {
+		return map[string]any{"points": 0, "state": state, "dueInDays": int(math.Ceil(dueAt.Sub(now).Hours() / 24))}, nil
+	}
+	// A card counts towards the daily goal and the streak once a day.
+	var seenToday bool
+	if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM review_log WHERE user_id=$1 AND question_id=$2 AND (created_at AT TIME ZONE $3)::date=$4::date)`,
+		r.user.ID, in.QuestionID, r.user.Timezone, dayIn(now, r.user.Timezone)).Scan(&seenToday); err != nil {
+		return nil, err
+	}
 	interval, ease, wait := schedule(interval, ease, got)
-	state, known := "learning", 0
+	known := 0
+	state = "learning"
 	if got {
 		state, known = "known", 1
 	}
@@ -146,8 +159,10 @@ func review(r *req) (any, error) {
 			return nil, err
 		}
 	}
-	if err := activity(ctx, tx, r.user.ID, r.user.Timezone, points, now); err != nil {
-		return nil, err
+	if !seenToday {
+		if err := activity(ctx, tx, r.user.ID, r.user.Timezone, points, now); err != nil {
+			return nil, err
+		}
 	}
 	if err := tx.Commit(ctx); err != nil {
 		return nil, err
@@ -160,34 +175,21 @@ func clearProgress(r *req) (any, error) {
 	return map[string]bool{"ok": true}, err
 }
 
-func stats(r *req, userID, zone string) (map[string]any, error) {
-	s, err := one(r, `SELECT COALESCE(s.points_total,0) AS points, COALESCE(s.streak_current,0) AS streak,
+func stats(r *req, userID, zone string) (ProfileStats, error) {
+	s, err := one[ProfileStats](r, `SELECT COALESCE(s.points_total,0) AS points, COALESCE(s.streak_current,0) AS streak,
 			COALESCE(s.streak_longest,0) AS longest, s.last_active_day AS "lastActive",
 			(SELECT count(*) FROM progress p WHERE p.user_id=u.id AND p.state='known') AS known,
-			(SELECT count(*) FROM progress p WHERE p.user_id=u.id AND p.due_at<=now()) AS due,
 			COALESCE((SELECT actions FROM daily_activity d WHERE d.user_id=u.id AND d.day=$2::date),0) AS today
 		FROM users u LEFT JOIN user_stats s ON s.user_id=u.id WHERE u.id=$1`, userID, dayIn(time.Now(), zone))
-	if err != nil {
-		return nil, err
-	}
 	// A streak that missed yesterday is over, even though the row still holds it.
-	last, ok := s["lastActive"].(time.Time)
-	if !ok || last.Before(dayIn(time.Now(), zone).AddDate(0, 0, -1)) {
-		s["streak"] = 0
+	if s.LastActive == nil || s.LastActive.Before(dayIn(time.Now(), zone).AddDate(0, 0, -1)) {
+		s.Streak = 0
 	}
-	delete(s, "lastActive")
-	return s, nil
+	return s, err
 }
 
-func heatmap(r *req, userID, zone string) ([]map[string]any, error) {
-	q := heatmapQuery(userID, zone)
-	return rows(r, q.sql, q.args...)
-}
-
-func heatmapQuery(userID, zone string) query {
-	return query{`SELECT to_char(day,'YYYY-MM-DD') AS day, actions, points FROM daily_activity
-		WHERE user_id=$1 AND day > $2::date - 371 ORDER BY day`, []any{userID, dayIn(time.Now(), zone)}}
-}
+const heatmapSQL = `SELECT to_char(day,'YYYY-MM-DD') AS day, actions, points FROM daily_activity
+	WHERE user_id=$1 AND day > $2::date - 371 ORDER BY day`
 
 // topicProgress lists every topic with how many of its questions the user knows.
 const topicProgress = `SELECT t.slug, t.title, tr.title AS track,
@@ -199,21 +201,25 @@ const topicProgress = `SELECT t.slug, t.title, tr.title AS track,
 	GROUP BY t.id, tr.id ORDER BY t.sort_order`
 
 func dashboard(r *req) (any, error) {
-	res, err := batch(r,
-		heatmapQuery(r.user.ID, r.user.Timezone),
-		query{topicProgress, []any{r.user.ID}},
-		query{`SELECT u.username::text, u.display_name AS "displayName", u.avatar_url AS "avatarUrl",
+	var days []Day
+	var topics []TopicProgress
+	var friends []Friend
+	var bookmarks []Bookmark
+	err := batch(r,
+		into(&days, heatmapSQL, r.user.ID, dayIn(time.Now(), r.user.Timezone)),
+		into(&topics, topicProgress, r.user.ID),
+		into(&friends, `SELECT u.username::text, u.display_name AS "displayName", u.avatar_url AS "avatarUrl",
 			COALESCE(s.points_total,0) AS points,
-			CASE WHEN s.last_active_day >= current_date - 1 THEN s.streak_current ELSE 0 END AS streak,
+			CASE WHEN s.last_active_day >= (now() AT TIME ZONE u.timezone)::date - 1 THEN s.streak_current ELSE 0 END AS streak,
 			(SELECT count(*) FROM progress p WHERE p.user_id=u.id AND p.state='known') AS known
 		FROM follows f JOIN users u ON u.id=f.followee_id LEFT JOIN user_stats s ON s.user_id=u.id
-		WHERE f.follower_id=$1 AND u.profile_public AND u.deleted_at IS NULL ORDER BY points DESC LIMIT 50`, []any{r.user.ID}},
-		query{`SELECT q.slug, q.title, q.level FROM bookmarks b JOIN questions q ON q.id=b.question_id
-		WHERE b.user_id=$1 AND q.status='published' ORDER BY b.created_at DESC LIMIT 20`, []any{r.user.ID}})
+		WHERE f.follower_id=$1 AND u.profile_public AND u.deleted_at IS NULL ORDER BY points DESC LIMIT 50`, r.user.ID),
+		into(&bookmarks, `SELECT q.slug, q.title, q.level FROM bookmarks b JOIN questions q ON q.id=b.question_id
+		WHERE b.user_id=$1 AND q.status='published' ORDER BY b.created_at DESC LIMIT 20`, r.user.ID))
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"stats": r.user.stats, "heatmap": res[0], "topics": res[1], "friends": res[2], "bookmarks": res[3],
+	return map[string]any{"stats": r.user.stats, "heatmap": days, "topics": topics, "friends": friends, "bookmarks": bookmarks,
 		"today": dayIn(time.Now(), r.user.Timezone).Format("2006-01-02")}, nil
 }
 
@@ -241,7 +247,7 @@ func practice(r *req) (any, error) {
 	default:
 		return nil, bad("Unknown scope.")
 	}
-	cards, err := rows(r, `SELECT q.id::text AS id, q.slug, q.title, q.body_html AS body, q.level, q.kind, t.title AS topic,
+	cards, err := rows[Card](r, `SELECT q.id::text AS id, q.slug, q.title, q.body_html AS body, q.level, q.kind, t.title AS topic,
 			COALESCE(a.body_html,'') AS answer, p.state
 		FROM questions q JOIN topics t ON t.id=q.topic_id
 		LEFT JOIN progress p ON p.question_id=q.id AND p.user_id=$1

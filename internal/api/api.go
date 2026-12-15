@@ -10,7 +10,6 @@ import (
 	"net/url"
 	"os"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -86,7 +85,7 @@ func wrap(h handlerFunc, needUser bool) http.HandlerFunc {
 				}
 			}
 			write := hr.Method != http.MethodGet && hr.Method != http.MethodHead
-			if write && !limiter.allow(r.clientKey(), time.Now()) {
+			if write && !r.withinLimit() {
 				return errTooMany
 			}
 			if needUser && r.user == nil {
@@ -148,26 +147,26 @@ func (r *req) clientKey() string {
 	return ip
 }
 
-// rateLimiter caps writes per caller in a fixed window. It is per process, which
-// is enough to stop a runaway script on a single instance.
-type rateLimiter struct {
-	mu    sync.Mutex
-	since time.Time
-	count map[string]int
-}
-
 const writesPerMinute = 90
 
-var limiter = &rateLimiter{}
-
-func (l *rateLimiter) allow(key string, now time.Time) bool {
-	l.mu.Lock()
-	defer l.mu.Unlock()
-	if now.Sub(l.since) >= time.Minute {
-		l.since, l.count = now, map[string]int{}
+// withinLimit counts one write for the caller in the current minute. The count
+// is in the database, so it holds across instances. It lets the write through
+// if counting fails, so a missing migration cannot take the site down.
+func (r *req) withinLimit() bool {
+	var count int
+	err := r.db.QueryRow(r.ctx(), `INSERT INTO rate_limits (key, minute, count) VALUES ($1, date_trunc('minute', now()), 1)
+		ON CONFLICT (key, minute) DO UPDATE SET count = rate_limits.count + 1 RETURNING count`, r.clientKey()).Scan(&count)
+	if err != nil {
+		slog.WarnContext(r.ctx(), "rate limit not applied", "error", err)
+		return true
 	}
-	l.count[key]++
-	return l.count[key] <= writesPerMinute
+	// Old windows are cleared by whoever starts a new one.
+	if count == 1 {
+		if _, err := r.db.Exec(r.ctx(), `DELETE FROM rate_limits WHERE minute < now() - interval '1 hour'`); err != nil {
+			slog.WarnContext(r.ctx(), "rate limits not pruned", "error", err)
+		}
+	}
+	return count <= writesPerMinute
 }
 
 func ready(r *req) (any, error) {
@@ -182,47 +181,54 @@ func ready(r *req) (any, error) {
 	return map[string]string{"status": "ready"}, nil
 }
 
-// rows runs a query and maps each row to a map keyed by column name.
-func rows(r *req, sql string, args ...any) ([]map[string]any, error) {
+// rows runs a query and scans each row into a T by column name.
+func rows[T any](r *req, sql string, args ...any) ([]T, error) {
 	res, err := r.db.Query(r.ctx(), sql, args...)
 	if err != nil {
 		return nil, err
 	}
-	out, err := pgx.CollectRows(res, pgx.RowToMap)
+	return collect[T](res)
+}
+
+// collect returns an empty slice, never nil, so that JSON shows [].
+func collect[T any](res pgx.Rows) ([]T, error) {
+	out, err := pgx.CollectRows(res, pgx.RowToStructByName[T])
 	if out == nil {
-		out = []map[string]any{}
+		out = []T{}
 	}
 	return out, err
 }
 
-func one(r *req, sql string, args ...any) (map[string]any, error) {
+func one[T any](r *req, sql string, args ...any) (T, error) {
 	res, err := r.db.Query(r.ctx(), sql, args...)
 	if err != nil {
-		return nil, err
+		var none T
+		return none, err
 	}
-	return pgx.CollectExactlyOneRow(res, pgx.RowToMap)
+	return pgx.CollectExactlyOneRow(res, pgx.RowToStructByName[T])
 }
 
 type query struct {
 	sql  string
 	args []any
+	scan func(pgx.Rows) error
 }
 
-// batch runs several queries in one round trip and returns their rows in order.
-func batch(r *req, queries ...query) ([][]map[string]any, error) {
+// into is a query whose rows are stored in dst.
+func into[T any](dst *[]T, sql string, args ...any) query {
+	return query{sql, args, func(res pgx.Rows) (err error) {
+		*dst, err = collect[T](res)
+		return err
+	}}
+}
+
+// batch runs several queries in one round trip.
+func batch(r *req, queries ...query) error {
 	b := &pgx.Batch{}
-	out := make([][]map[string]any, len(queries))
-	for i, q := range queries {
-		b.Queue(q.sql, q.args...).Query(func(res pgx.Rows) error {
-			found, err := pgx.CollectRows(res, pgx.RowToMap)
-			if found == nil {
-				found = []map[string]any{}
-			}
-			out[i] = found
-			return err
-		})
+	for _, q := range queries {
+		b.Queue(q.sql, q.args...).Query(q.scan)
 	}
-	return out, r.db.SendBatch(r.ctx(), b).Close()
+	return r.db.SendBatch(r.ctx(), b).Close()
 }
 
 // uid is the signed-in user's id, or nil, for use as a query argument.

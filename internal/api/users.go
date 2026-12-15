@@ -75,6 +75,9 @@ func deleteMe(r *req) (any, error) {
 	}
 	defer tx.Rollback(r.ctx())
 	for _, sql := range []string{
+		`UPDATE questions SET likes_count=likes_count-1 WHERE id IN (SELECT target_id FROM likes WHERE user_id=$1 AND target_type='question')`,
+		`UPDATE answers SET likes_count=likes_count-1 WHERE id IN (SELECT target_id FROM likes WHERE user_id=$1 AND target_type='answer')`,
+		`DELETE FROM likes WHERE user_id=$1`, `DELETE FROM reports WHERE reporter_id=$1`,
 		`DELETE FROM sessions WHERE user_id=$1`, `DELETE FROM oauth_accounts WHERE user_id=$1`,
 		`DELETE FROM notes WHERE user_id=$1`, `DELETE FROM bookmarks WHERE user_id=$1`,
 		`DELETE FROM progress WHERE user_id=$1`, `DELETE FROM review_log WHERE user_id=$1`,

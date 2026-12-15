@@ -31,10 +31,14 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${geist.variable} ${geistMono.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh font-sans antialiased">
         <ThemeProvider attribute="class" nonce={nonce}>
-          <a href="#main" className="btn sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">Skip to content</a>
+          <a href="#main" className="btn sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50">
+            Skip to content
+          </a>
           <Backdrop />
           <TopBar me={me} />
-          <main id="main" className={`mx-auto w-full max-w-5xl px-4 pt-8 ${me.user ? "pb-28 md:pb-16" : "pb-16"}`}>{children}</main>
+          <main id="main" className={`mx-auto w-full max-w-5xl px-4 pt-8 ${me.user ? "pb-28 md:pb-16" : "pb-16"}`}>
+            {children}
+          </main>
           <BottomNav signedIn={me.user !== null} />
         </ThemeProvider>
       </body>

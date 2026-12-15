@@ -2,7 +2,9 @@ package api
 
 import (
 	"context"
+	"errors"
 	"html"
+	"net/http"
 	"regexp"
 	"strings"
 	"time"
@@ -112,7 +114,7 @@ func createQuestion(r *req) (any, error) {
 			return "", nil, bad("Choose a topic.")
 		}
 		var duplicate bool
-		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM questions WHERE topic_id=$1 AND status='published' AND lower(title)=lower($2))`, topicID, in.Title).Scan(&duplicate); err != nil {
+		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM questions WHERE topic_id=$1 AND status IN ('published','hidden') AND lower(title)=lower($2))`, topicID, in.Title).Scan(&duplicate); err != nil {
 			return "", nil, err
 		}
 		if duplicate {
@@ -166,25 +168,52 @@ func saveAnswer(r *req) (any, error) {
 		if err := tx.QueryRow(ctx, `SELECT id FROM questions WHERE id=$1 AND status='published' FOR UPDATE`, id).Scan(&found); err != nil {
 			return "", nil, err
 		}
+		var hidden bool
+		if err := tx.QueryRow(ctx, `SELECT EXISTS(SELECT 1 FROM answers WHERE question_id=$1 AND author_id=$2 AND NOT is_editorial AND status='hidden')`,
+			id, r.user.ID).Scan(&hidden); err != nil {
+			return "", nil, err
+		}
+		if hidden {
+			return "", nil, &apiError{http.StatusForbidden, "hidden", "A moderator hid your answer to this question."}
+		}
 		if _, err := tx.Exec(ctx, `INSERT INTO answers (question_id, author_id, body_html, body_text) VALUES ($1,$2,$3,$4)
 			ON CONFLICT (question_id, author_id) WHERE NOT is_editorial DO UPDATE SET body_html=$3, body_text=$4, edited_at=now(), updated_at=now()`,
 			id, r.user.ID, body, text); err != nil {
 			return "", nil, err
 		}
-		_, err := tx.Exec(ctx, `UPDATE questions SET answers_count=(SELECT count(*) FROM answers WHERE question_id=$1 AND status='published') WHERE id=$1`, id)
+		_, err := tx.Exec(ctx, recountAnswers, id)
 		return id, map[string]bool{"ok": true}, err
 	})
 }
 
+const recountAnswers = `UPDATE questions SET answers_count=(SELECT count(*) FROM answers WHERE question_id=$1 AND status='published') WHERE id=$1`
+
+// deleteAnswer removes an answer. A hidden one stays, so that its author cannot
+// delete it and post it again; staff may remove it.
 func deleteAnswer(r *req) (any, error) {
-	var qid string
-	err := r.db.QueryRow(r.ctx(), `DELETE FROM answers WHERE id=$1 AND NOT is_editorial AND (author_id=$2 OR $3) RETURNING question_id`,
-		r.PathValue("id"), r.user.ID, r.user.staff()).Scan(&qid)
+	ctx, id := r.ctx(), r.PathValue("id")
+	tx, err := r.db.Begin(ctx)
 	if err != nil {
 		return nil, err
 	}
-	_, err = r.db.Exec(r.ctx(), `UPDATE questions SET answers_count=(SELECT count(*) FROM answers WHERE question_id=$1 AND status='published') WHERE id=$1`, qid)
-	return map[string]bool{"ok": true}, err
+	defer tx.Rollback(ctx)
+	var qid string
+	if err := tx.QueryRow(ctx, `DELETE FROM answers WHERE id=$1 AND NOT is_editorial AND ((author_id=$2 AND status='published') OR $3) RETURNING question_id`,
+		id, r.user.ID, r.user.staff()).Scan(&qid); err != nil {
+		return nil, err
+	}
+	for _, sql := range []string{
+		`DELETE FROM likes WHERE target_type='answer' AND target_id=$1`,
+		`UPDATE reports SET status='dismissed' WHERE target_type='answer' AND target_id=$1 AND status='open'`,
+	} {
+		if _, err := tx.Exec(ctx, sql, id); err != nil {
+			return nil, err
+		}
+	}
+	if _, err := tx.Exec(ctx, recountAnswers, qid); err != nil {
+		return nil, err
+	}
+	return map[string]bool{"ok": true}, tx.Commit(ctx)
 }
 
 func toggleLike(r *req) (any, error) {
@@ -278,7 +307,8 @@ func createReport(r *req) (any, error) {
 		return nil, bad("Keep the details under 1000 characters.")
 	}
 	_, err := r.db.Exec(r.ctx(), `INSERT INTO reports (reporter_id, target_type, target_id, reason, details)
-		SELECT $1,$2,$3::uuid,$4,$5 WHERE NOT EXISTS (SELECT 1 FROM reports WHERE reporter_id=$1 AND target_id=$3::uuid AND status='open')`,
+		SELECT $1,$2,$3::uuid,$4,$5 WHERE NOT EXISTS (SELECT 1 FROM reports WHERE reporter_id=$1 AND target_id=$3::uuid AND status='open')
+			AND EXISTS (SELECT 1 FROM `+in.Type+`s WHERE id=$3::uuid AND status='published')`,
 		r.user.ID, in.Type, in.ID, in.Reason, in.Details)
 	return map[string]bool{"ok": true}, err
 }
@@ -287,7 +317,7 @@ func listReports(r *req) (any, error) {
 	if !r.user.staff() {
 		return nil, errForbidden
 	}
-	reports, err := rows(r, `SELECT rp.id::text AS id, rp.target_type AS type, rp.reason, rp.details, q.slug, q.title,
+	reports, err := rows[Report](r, `SELECT rp.id::text AS id, rp.target_type AS type, rp.reason, rp.details, q.slug, q.title,
 			COALESCE(a.body_html,'') AS answer
 		FROM reports rp
 		LEFT JOIN answers a ON rp.target_type='answer' AND a.id=rp.target_id
@@ -325,7 +355,19 @@ func resolveReport(r *req) (any, error) {
 		if kind == "answer" {
 			table = "answers"
 		}
-		if _, err := tx.Exec(ctx, `UPDATE `+table+` SET status='hidden' WHERE id=$1`, target); err != nil {
+		var qid string
+		column := map[string]string{"questions": "id", "answers": "question_id"}[table]
+		err := tx.QueryRow(ctx, `UPDATE `+table+` SET status='hidden' WHERE id=$1 RETURNING `+column+`::text`, target).Scan(&qid)
+		if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+			return nil, err
+		}
+		if qid != "" {
+			if _, err := tx.Exec(ctx, recountAnswers, qid); err != nil {
+				return nil, err
+			}
+		}
+		if _, err := tx.Exec(ctx, `UPDATE reports SET status='resolved', resolved_by=$3 WHERE target_type=$1 AND target_id=$2 AND status='open'`,
+			kind, target, r.user.ID); err != nil {
 			return nil, err
 		}
 	}

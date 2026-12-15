@@ -38,7 +38,9 @@ export default async function Home() {
   const total = topics.reduce((n, t) => n + t.total, 0);
   const tracks = [...Map.groupBy(topics, (t) => t.track).values()];
   const example = topics.find((t) => t.slug === "javascript") ?? topics[0];
-  const resume = topics.filter((t) => t.lastAt && t.known < t.total).sort((a, b) => b.lastAt!.localeCompare(a.lastAt!))[0];
+  const resume = topics
+    .filter((t) => t.lastAt && t.known < t.total)
+    .sort((a, b) => b.lastAt!.localeCompare(a.lastAt!))[0];
 
   return (
     <div className="space-y-20">
@@ -46,11 +48,18 @@ export default async function Home() {
       <section className="pt-6 sm:pt-14">
         <h1 className="max-w-3xl text-4xl leading-[1.1] font-semibold sm:text-6xl">{SITE_TAGLINE}</h1>
         <p className="mt-5 max-w-xl text-lg text-muted">
-          {total.toLocaleString("en")} questions with model answers across {topics.length} topics. Free to read{me.user ? "" : "; sign in to track what you know"}.
+          {total.toLocaleString("en")} questions with model answers across {topics.length} topics. Free to read
+          {me.user ? "" : "; sign in to track what you know"}.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link href={resume ? `/learn/${resume.slug}` : "/learn"} className="btn btn-primary">{resume ? `Continue ${resume.title}` : "Start learning"}</Link>
-          {me.user && <Link href="/practice?scope=due" className="btn">Review {me.stats?.due ?? 0} due</Link>}
+          <Link href={resume ? `/learn/${resume.slug}` : "/learn"} className="btn btn-primary">
+            {resume ? `Continue ${resume.title}` : "Start learning"}
+          </Link>
+          {me.user && (
+            <Link href="/practice?scope=due" className="btn">
+              Review {me.stats?.due ?? 0} due
+            </Link>
+          )}
         </div>
       </section>
 
@@ -75,7 +84,9 @@ export default async function Home() {
                     <Level level={q.level} />
                     <span className="block text-sm text-muted">{RUNGS[q.level - 1]}</span>
                   </span>
-                  <span className="self-center font-medium group-hover:text-accent"><Title text={q.title} /></span>
+                  <span className="self-center font-medium group-hover:text-accent">
+                    <Title text={q.title} />
+                  </span>
                 </Link>
               </li>
             ))}
@@ -105,15 +116,27 @@ export default async function Home() {
             return (
               <li key={t.track} className="grid gap-x-8 gap-y-2 py-5 md:grid-cols-[16rem_1fr]">
                 <div className="space-y-1">
-                  <Link href={`/learn#${t.track}`} className="font-semibold underline-offset-4 hover:underline">{t.trackTitle}</Link>
-                  <p className="font-mono text-xs text-muted">{count} questions{me.user ? ` · ${known} known` : ""}</p>
+                  <Link href={`/learn#${t.track}`} className="font-semibold underline-offset-4 hover:underline">
+                    {t.trackTitle}
+                  </Link>
+                  <p className="font-mono text-xs text-muted">
+                    {count} questions{me.user ? ` · ${known} known` : ""}
+                  </p>
                   {me.user && <Meter value={known} total={count} label={`${t.trackTitle} progress`} />}
                 </div>
                 <div>
                   <p className="text-sm text-muted">{t.trackSummary}</p>
                   <ul className="mt-1 flex flex-wrap gap-x-4">
                     {list.map((x) => (
-                      <li key={x.slug}><Link href={`/learn/${x.slug}`} className="inline-flex min-h-9 items-center text-sm underline-offset-4 hover:text-accent hover:underline">{x.title}<span className="sr-only"> interview questions</span></Link></li>
+                      <li key={x.slug}>
+                        <Link
+                          href={`/learn/${x.slug}`}
+                          className="inline-flex min-h-9 items-center text-sm underline-offset-4 hover:text-accent hover:underline"
+                        >
+                          {x.title}
+                          <span className="sr-only"> interview questions</span>
+                        </Link>
+                      </li>
                     ))}
                   </ul>
                 </div>
@@ -124,16 +147,18 @@ export default async function Home() {
       </section>
 
       <section>
-          <h2 className="mb-4 text-xl font-semibold">How it works</h2>
-          <ol className="grid gap-6 sm:grid-cols-4">
-            {STEPS.map(([title, text], i) => (
-              <li key={title} className="border-t border-border pt-4">
-                <b className="block font-medium">{i + 1}. {title}</b>
-                <span className="text-sm text-muted">{text}</span>
-              </li>
-            ))}
-          </ol>
-        </section>
+        <h2 className="mb-4 text-xl font-semibold">How it works</h2>
+        <ol className="grid gap-6 sm:grid-cols-4">
+          {STEPS.map(([title, text], i) => (
+            <li key={title} className="border-t border-border pt-4">
+              <b className="block font-medium">
+                {i + 1}. {title}
+              </b>
+              <span className="text-sm text-muted">{text}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { Contribute } from "@/components/account";
+import { Contribute } from "@/components/contribute";
 import { api, requireUser } from "@/lib/api";
 import type { Topic } from "@/lib/types";
 

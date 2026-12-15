@@ -4,13 +4,17 @@ import Link from "next/link";
 import { Heatmap } from "@/components/heatmap";
 import { Avatar, Meter, Stat, Title } from "@/components/ui";
 import { api, requireUser } from "@/lib/api";
-import type { Day, Person, Stats, TopicProgress } from "@/lib/types";
+import type { Bookmark, Day, Friend, Stats, TopicProgress } from "@/lib/types";
 
 export const metadata: Metadata = { title: "My progress", robots: { index: false } };
 
 type Data = {
-  stats: Stats; heatmap: Day[]; topics: TopicProgress[]; friends: Person[];
-  bookmarks: { slug: string; title: string; level: number }[]; today: string;
+  stats: Stats;
+  heatmap: Day[];
+  topics: TopicProgress[];
+  friends: Friend[];
+  bookmarks: Bookmark[];
+  today: string;
 };
 
 export default async function Dashboard() {
@@ -31,10 +35,18 @@ export default async function Dashboard() {
         <section className="card sm:p-8">
           <p className="text-sm text-muted">{resume ? "Pick up where you left off" : "Start here"}</p>
           <h2 className="mt-1 text-2xl font-semibold">{nextUp.title}</h2>
-          <p className="mt-1 font-mono text-xs text-muted">{nextUp.known} of {nextUp.total} known</p>
+          <p className="mt-1 font-mono text-xs text-muted">
+            {nextUp.known} of {nextUp.total} known
+          </p>
           <div className="actions mt-5">
-            {d.stats.due > 0 && <Link href="/practice?scope=due" className="btn">Review {d.stats.due} due</Link>}
-            <Link href={`/learn/${nextUp.slug}`} className="btn btn-primary">Continue</Link>
+            {d.stats.due > 0 && (
+              <Link href="/practice?scope=due" className="btn">
+                Review {d.stats.due} due
+              </Link>
+            )}
+            <Link href={`/learn/${nextUp.slug}`} className="btn btn-primary">
+              Continue
+            </Link>
           </div>
         </section>
       )}
@@ -47,7 +59,9 @@ export default async function Dashboard() {
       </section>
 
       <section className="space-y-3">
-        <h2 className="text-xl font-bold">Today&apos;s goal: {goal} of {me.user.dailyGoal}</h2>
+        <h2 className="text-xl font-bold">
+          Today&apos;s goal: {goal} of {me.user.dailyGoal}
+        </h2>
         <Meter value={goal} total={me.user.dailyGoal} label="Daily goal" />
       </section>
 
@@ -64,7 +78,9 @@ export default async function Dashboard() {
               <Link href={`/learn/${t.slug}`} className="block py-3">
                 <span className="mb-2 flex justify-between gap-3">
                   <span>{t.title}</span>
-                  <span className="shrink-0 text-sm text-muted">{t.known}/{t.total}</span>
+                  <span className="shrink-0 text-sm text-muted">
+                    {t.known}/{t.total}
+                  </span>
                 </span>
                 <Meter value={t.known} total={t.total} label={`${t.title} progress`} />
               </Link>
@@ -77,7 +93,13 @@ export default async function Dashboard() {
         <section className="space-y-3">
           <h2 className="text-xl font-bold">People you follow</h2>
           {d.friends.length === 0 ? (
-            <p className="text-muted">Follow people from the <Link href="/leaderboard" className="underline">leaderboard</Link> to compare progress.</p>
+            <p className="text-muted">
+              Follow people from the{" "}
+              <Link href="/leaderboard" className="underline">
+                leaderboard
+              </Link>{" "}
+              to compare progress.
+            </p>
           ) : (
             <ul className="space-y-2">
               {d.friends.map((f) => (
@@ -85,7 +107,9 @@ export default async function Dashboard() {
                   <Link href={`/u/${f.username}`} className="card flex items-center gap-3 p-3">
                     <Avatar name={f.displayName} url={f.avatarUrl} />
                     <span className="min-w-0 flex-1 truncate font-bold">{f.displayName}</span>
-                    <span className="text-sm text-muted">{f.points} pts · {f.known} known · {f.streak} day streak</span>
+                    <span className="text-sm text-muted">
+                      {f.points} pts · {f.known} known · {f.streak} day streak
+                    </span>
                   </Link>
                 </li>
               ))}
@@ -98,7 +122,13 @@ export default async function Dashboard() {
             <p className="text-muted">Press Save on any question to keep it here.</p>
           ) : (
             <ul className="space-y-2">
-              {d.bookmarks.map((b) => <li key={b.slug}><Link href={`/q/${b.slug}`} className="card block p-3"><Title text={b.title} /></Link></li>)}
+              {d.bookmarks.map((b) => (
+                <li key={b.slug}>
+                  <Link href={`/q/${b.slug}`} className="card block p-3">
+                    <Title text={b.title} />
+                  </Link>
+                </li>
+              ))}
             </ul>
           )}
         </section>

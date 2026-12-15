@@ -23,8 +23,14 @@ limit of 30 contributions.
 
 **Questions are flashcards.** Multiple choice exists in the schema but has no content or UI.
 
-**Rate limiting is in memory, per process.** Move it to a shared store when running several
-instances.
+**Writes are rate limited in the database**, so the limit holds across instances. Reads, search
+included, are not limited here; use the host's firewall for that.
+
+**Response shapes are Go structs** (`internal/api/types.go`), mirrored in `src/lib/types.ts`. A
+test compares the field names.
+
+**A review only advances a card that is new, being learned or due**, and each card counts towards
+the daily goal once a day.
 
 **Migrations are run by hand** (`npm run migrate`), not at start-up.
 
@@ -36,4 +42,4 @@ column cannot read another table.
 ## Not built yet
 
 Notifications, badges, study plans, a daily challenge, tags, editing a published community
-question, and merging duplicates. Their tables exist.
+question, and merging duplicates. Add their tables with the feature.

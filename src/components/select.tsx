@@ -6,8 +6,18 @@ import { useEffect, useId, useRef, useState } from "react";
 export type Option = { value: string; label: string };
 
 /** A styled dropdown that posts like a <select>: the value sits in a hidden input. */
-export function Select({ name, label, options, defaultValue = "", className = "" }: {
-  name: string; label: string; options: Option[]; defaultValue?: string; className?: string;
+export function Select({
+  name,
+  label,
+  options,
+  defaultValue = "",
+  className = "",
+}: {
+  name: string;
+  label: string;
+  options: Option[];
+  defaultValue?: string;
+  className?: string;
 }) {
   const id = useId();
   const [value, setValue] = useState(defaultValue);
@@ -63,16 +73,42 @@ export function Select({ name, label, options, defaultValue = "", className = ""
   return (
     <div ref={root} className={`relative font-normal ${className}`}>
       <input type="hidden" name={name} value={value} />
-      <button type="button" role="combobox" aria-label={label} aria-haspopup="listbox" aria-expanded={open} aria-controls={`${id}-list`}
-        aria-activedescendant={open ? `${id}-${active}` : undefined} onClick={() => (open ? setOpen(false) : show())} onKeyDown={onKeyDown}
-        className="field flex cursor-pointer items-center justify-between gap-3 text-left text-sm hover:border-muted">
+      <button
+        type="button"
+        role="combobox"
+        aria-label={label}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        aria-controls={`${id}-list`}
+        aria-activedescendant={open ? `${id}-${active}` : undefined}
+        onClick={() => (open ? setOpen(false) : show())}
+        onKeyDown={onKeyDown}
+        className="field flex cursor-pointer items-center justify-between gap-3 text-left text-sm hover:border-muted"
+      >
         <span className="truncate">{selected?.label}</span>
-        <ChevronDown aria-hidden className={`size-4 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+        <ChevronDown
+          aria-hidden
+          className={`size-4 shrink-0 text-muted transition-transform ${open ? "rotate-180" : ""}`}
+        />
       </button>
-      <ul id={`${id}-list`} role="listbox" aria-label={label} hidden={!open} className="menu max-h-72 w-full min-w-48 overflow-y-auto">
+      <ul
+        id={`${id}-list`}
+        role="listbox"
+        aria-label={label}
+        hidden={!open}
+        className="menu max-h-72 w-full min-w-48 overflow-y-auto"
+      >
         {options.map((o, i) => (
-          <li key={o.value} id={`${id}-${i}`} role="option" aria-selected={o === selected} data-active={i === active}
-            onPointerMove={() => setActive(i)} onClick={() => choose(i)} className="menu-item justify-between">
+          <li
+            key={o.value}
+            id={`${id}-${i}`}
+            role="option"
+            aria-selected={o === selected}
+            data-active={i === active}
+            onPointerMove={() => setActive(i)}
+            onClick={() => choose(i)}
+            className="menu-item justify-between"
+          >
             <span className="truncate">{o.label}</span>
             {o === selected && <Check aria-hidden className="size-4 shrink-0 text-accent" />}
           </li>

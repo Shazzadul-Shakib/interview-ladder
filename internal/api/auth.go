@@ -343,6 +343,9 @@ func signIn(r *req, providerName string, who identity) (created bool, err error)
 	if _, err = tx.Exec(r.ctx(), `INSERT INTO user_stats (user_id) VALUES ($1) ON CONFLICT DO NOTHING`, userID); err != nil {
 		return false, err
 	}
+	if _, err = tx.Exec(r.ctx(), `DELETE FROM sessions WHERE expires_at < now()`); err != nil {
+		return false, err
+	}
 	token := randomToken()
 	if _, err = tx.Exec(r.ctx(), `INSERT INTO sessions (user_id, token_hash, expires_at, user_agent) VALUES ($1,$2,$3,$4)`,
 		userID, hashToken(token), time.Now().Add(sessionTTL), r.UserAgent()); err != nil {

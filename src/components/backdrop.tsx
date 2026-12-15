@@ -14,7 +14,9 @@ export function Backdrop() {
       ref.current?.style.setProperty("--y", String(scrollY));
       ref.current?.style.setProperty("--p", String(max > 0 ? Math.min(1, scrollY / max) : 0));
     };
-    const onScroll = () => { frame ||= requestAnimationFrame(update); };
+    const onScroll = () => {
+      frame ||= requestAnimationFrame(update);
+    };
     update();
     addEventListener("scroll", onScroll, { passive: true });
     return () => {

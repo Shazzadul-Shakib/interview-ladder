@@ -1,0 +1,7 @@
+# Prose and generated files are left as written.
+*.md
+package-lock.json
+next-env.d.ts
+.next
+.claude
+.impeccable

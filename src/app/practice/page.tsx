@@ -30,10 +30,17 @@ export default async function Practice({ searchParams }: PageProps<"/practice">)
     const { cards } = await api<{ cards: Card[] }>(`/api/practice?${params}`);
     return (
       <div className="mx-auto max-w-3xl space-y-4">
-        <Link href="/practice" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">All practice modes</Link>
+        <Link href="/practice" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+          All practice modes
+        </Link>
         <h1 className="sr-only">Practice session</h1>
         {/* The key restarts the session when the set changes. */}
-        <Session key={cards.map((c) => c.id).join()} cards={cards} again={here} mode={mode === "mock" ? "mock" : scope === "due" ? "review" : "flashcards"} />
+        <Session
+          key={cards.map((c) => c.id).join()}
+          cards={cards}
+          again={here}
+          mode={mode === "mock" ? "mock" : scope === "due" ? "review" : "flashcards"}
+        />
       </div>
     );
   }
@@ -43,7 +50,9 @@ export default async function Practice({ searchParams }: PageProps<"/practice">)
     <div className="space-y-8">
       <header>
         <h1 className="text-3xl font-bold">Practice</h1>
-        <p className="mt-2 text-muted">{me.stats.due} question{me.stats.due === 1 ? "" : "s"} due for review.</p>
+        <p className="mt-2 text-muted">
+          {me.stats.due} question{me.stats.due === 1 ? "" : "s"} due for review.
+        </p>
       </header>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {MODES.map((m) => (
@@ -57,11 +66,26 @@ export default async function Practice({ searchParams }: PageProps<"/practice">)
       </ul>
       <form className="card grid gap-3 sm:grid-cols-[1fr_12rem_auto] sm:items-end">
         <input type="hidden" name="scope" value="all" />
-        <div className="font-bold">Topic
-          <Select name="topic" label="Topic" className="mt-1" options={[{ value: "", label: "All topics" }, ...topics.map((t) => ({ value: t.slug, label: t.title }))]} />
+        <div className="font-bold">
+          Topic
+          <Select
+            name="topic"
+            label="Topic"
+            className="mt-1"
+            options={[{ value: "", label: "All topics" }, ...topics.map((t) => ({ value: t.slug, label: t.title }))]}
+          />
         </div>
-        <div className="font-bold">Level
-          <Select name="level" label="Level" className="mt-1" options={[{ value: "", label: "Every level" }, ...LEVELS.map((n, i) => ({ value: String(i + 1), label: n }))]} />
+        <div className="font-bold">
+          Level
+          <Select
+            name="level"
+            label="Level"
+            className="mt-1"
+            options={[
+              { value: "", label: "Every level" },
+              ...LEVELS.map((n, i) => ({ value: String(i + 1), label: n })),
+            ]}
+          />
         </div>
         <button className="btn btn-primary">Start</button>
       </form>

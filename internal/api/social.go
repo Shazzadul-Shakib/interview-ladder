@@ -8,7 +8,7 @@ const board = `WITH scores AS (
 	SELECT u.id, u.username::text AS username, u.display_name AS "displayName", u.avatar_url AS "avatarUrl",
 		CASE WHEN $2::int IS NULL THEN COALESCE(s.points_total,0)
 			ELSE COALESCE((SELECT sum(points) FROM point_events e WHERE e.user_id=u.id AND e.created_at > now() - make_interval(days => $2::int)),0) END AS points,
-		CASE WHEN s.last_active_day >= current_date - 1 THEN s.streak_current ELSE 0 END AS streak
+		CASE WHEN s.last_active_day >= (now() AT TIME ZONE u.timezone)::date - 1 THEN s.streak_current ELSE 0 END AS streak
 	FROM users u LEFT JOIN user_stats s ON s.user_id=u.id
 	WHERE u.deleted_at IS NULL AND u.banned_at IS NULL AND u.username IS NOT NULL
 		AND (CASE WHEN $3 THEN u.id=$1 OR (u.profile_public AND EXISTS(SELECT 1 FROM follows f WHERE f.follower_id=$1 AND f.followee_id=u.id))
@@ -31,7 +31,7 @@ func leaderboard(r *req) (any, error) {
 		}
 		friends = true
 	}
-	list, err := rows(r, board, r.uid(), days, friends)
+	list, err := rows[Ranking](r, board, r.uid(), days, friends)
 	return map[string]any{"rows": list}, err
 }
 
@@ -46,7 +46,7 @@ func profile(r *req) (any, error) {
 	if !public && !mine {
 		return nil, errNotFound
 	}
-	u, err := one(r, `SELECT username::text, display_name AS "displayName", avatar_url AS "avatarUrl", bio,
+	u, err := one[ProfileUser](r, `SELECT username::text, display_name AS "displayName", avatar_url AS "avatarUrl", bio,
 			EXISTS(SELECT 1 FROM follows WHERE follower_id=$2 AND followee_id=$1) AS following,
 			(SELECT count(*) FROM follows WHERE followee_id=$1) AS followers,
 			(SELECT count(*) FROM questions WHERE author_id=$1 AND status='published') AS questions,
@@ -59,8 +59,7 @@ func profile(r *req) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	delete(s, "due")
-	heat, err := heatmap(r, id, zone)
+	heat, err := rows[Day](r, heatmapSQL, id, dayIn(time.Now(), zone))
 	return map[string]any{"user": u, "stats": s, "heatmap": heat, "mine": mine, "today": dayIn(time.Now(), zone).Format("2006-01-02")}, err
 }
 

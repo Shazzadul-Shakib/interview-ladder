@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 
-import { Follow } from "@/components/account";
+import { Follow } from "@/components/follow";
 import { Heatmap } from "@/components/heatmap";
 import { Avatar, Stat } from "@/components/ui";
 import { api, getMe } from "@/lib/api";
-import type { Day, Stats } from "@/lib/types";
+import type { Day, ProfileStats, ProfileUser } from "@/lib/types";
 
 type Data = {
-  user: { username: string; displayName: string; avatarUrl: string | null; bio: string; following: boolean; followers: number; questions: number; answers: number };
-  stats: Stats; heatmap: Day[]; mine: boolean; today: string;
+  user: ProfileUser;
+  stats: ProfileStats;
+  heatmap: Day[];
+  mine: boolean;
+  today: string;
 };
 
 export async function generateMetadata({ params }: PageProps<"/u/[username]">): Promise<Metadata> {
@@ -24,7 +27,9 @@ export default async function Profile({ params }: PageProps<"/u/[username]">) {
         <Avatar name={user.displayName} url={user.avatarUrl} />
         <div className="min-w-0 flex-1">
           <h1 className="text-3xl font-bold">{user.displayName}</h1>
-          <p className="text-muted">@{user.username} · {user.followers} follower{user.followers === 1 ? "" : "s"}</p>
+          <p className="text-muted">
+            @{user.username} · {user.followers} follower{user.followers === 1 ? "" : "s"}
+          </p>
         </div>
         {me.user && !mine && <Follow username={user.username} following={user.following} signedIn />}
       </header>

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "migrate": "node scripts/migrate.mts"
+    "migrate": "node scripts/migrate.mts",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@tiptap/extension-highlight": "^3.35.2",
@@ -28,6 +30,7 @@
     "@types/react-dom": "19.3.0",
     "eslint": "10.17.0",
     "eslint-config-next": "16.5.1",
+    "prettier": "3.10.3",
     "tailwindcss": "4.3.3",
     "typescript": "5.9.3"
   }

@@ -18,9 +18,19 @@ export function Heatmap({ days, today }: { days: Day[]; today: string }) {
     <figure className="card">
       {/* Right-to-left so the latest weeks are visible first on narrow screens. */}
       <div className="overflow-x-auto" dir="rtl" tabIndex={0} aria-label="Activity calendar">
-        <div dir="ltr" role="img" aria-label={summary} className="mx-auto grid w-max grid-flow-col grid-rows-7 gap-[3px]">
+        <div
+          dir="ltr"
+          role="img"
+          aria-label={summary}
+          className="mx-auto grid w-max grid-flow-col grid-rows-7 gap-[3px]"
+        >
           {cells.map((c) => (
-            <span key={c.day} title={`${c.actions} on ${c.day}`} className="size-[11px] rounded-[3px]" style={{ background: shade(c.actions) }} />
+            <span
+              key={c.day}
+              title={`${c.actions} on ${c.day}`}
+              className="size-[11px] rounded-[3px]"
+              style={{ background: shade(c.actions) }}
+            />
           ))}
         </div>
       </div>

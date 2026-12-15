@@ -6,7 +6,9 @@ import { SITE_URL } from "@/lib/site";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection(); // the question list lives in the database
-  const { topics, questions } = await api<{ topics: { slug: string }[]; questions: { slug: string }[] }>("/api/sitemap");
+  const { topics, questions } = await api<{ topics: { slug: string }[]; questions: { slug: string }[] }>(
+    "/api/sitemap",
+  );
   return [
     { url: SITE_URL },
     { url: `${SITE_URL}/learn` },

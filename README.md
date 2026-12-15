@@ -78,7 +78,7 @@ AI engineering and Behavioral rounds.
 | Migrations | `goose`, embedded in the Go code | Versioned schema, safe to run concurrently |
 | Content | Markdown via `goldmark`, sanitising via `bluemonday` | Editorial and user text rendered safely |
 | Sign-in | Google and GitHub OAuth 2.0 | No passwords to store |
-| Quality | Go tests, ESLint, Prettier, GitHub Actions | Every change is checked the same way |
+| Quality | Go tests, ESLint, Prettier | Checks you run yourself before pushing |
 | Hosting | Vercel | Runs the pages and the Go route |
 
 > Go route handlers (`experimental.goRoutes`) are **experimental** in Next.js 16.5 and require
@@ -226,7 +226,6 @@ In order of importance.
 
 - API responses are Go structs, and a test fails if the TypeScript types drift from them.
 - Database tests cover reviews, moderation, account deletion and rate limiting.
-- CI runs formatting, vet, tests, lint, type check and build.
 
 ### Product quality
 
@@ -297,8 +296,6 @@ skipped otherwise:
 docker run --rm -d -e POSTGRES_PASSWORD=test -p 127.0.0.1:55432:5432 postgres:17-alpine
 TEST_DATABASE_URL='postgres://postgres:test@127.0.0.1:55432/postgres?sslmode=disable' go test ./internal/...
 ```
-
-GitHub Actions runs the checks and a build on every pull request and push to `main`.
 
 ### Project layout
 

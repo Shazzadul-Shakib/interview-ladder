@@ -3,7 +3,8 @@ import type { NextConfig } from "next";
 const nextConfig: NextConfig = {
   output: "standalone",
   // Go route handlers: src/app/api/**/route.go. Requires Turbopack.
-  experimental: { goRoutes: true },
+  // Revisited pages come back from the client router cache for 30s instead of re-rendering.
+  experimental: { goRoutes: true, staleTimes: { dynamic: 30 } },
   turbopack: {
     rules: {
       "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" },

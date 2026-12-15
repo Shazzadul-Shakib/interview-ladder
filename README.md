@@ -28,14 +28,21 @@ Preparing for interviews usually goes wrong in predictable ways:
 | Reading an answer feels like knowing it | The answer stays hidden until you ask, then you mark yourself |
 | What you learned last week is gone this week | Spaced repetition brings questions back on a schedule |
 | Practice is hard to keep up | Streaks, a daily goal, an activity calendar and a leaderboard |
+| Generic mock rounds do not match the job | Build your own timed interview for a role, and earn badges for passing |
 
 ## 2. What it does
 
-- **Learn:** browse tracks and topics, search, and read model answers without an account.
-- **Practise:** flashcard sessions or mock rounds of ten questions with a timer, with keyboard
-  shortcuts.
+- **Learn:** browse tracks and topics, filter as you type, flip through a card deck of one question
+  per topic, and read model answers without an account.
+- **Practise:** flashcard sessions with keyboard shortcuts.
+- **Mock interviews:** build your own from a role (Frontend, Backend, Fullstack) or hand-picked
+  topics, choose levels, question count and a time limit (or untimed). Grade yourself as you go,
+  resume an unfinished interview, and review past results. A score of 70% or more passes.
+- **Badges:** earned by finishing interviews, such as First interview, role-ready badges, Flawless,
+  Quick thinker, Cleared the FAANG bar and Marathon. They show on your profile and on Practice.
 - **Remember:** mark a question "Got it" or "Review again" and it returns when due.
-- **Track:** points, streaks, a daily goal, an activity calendar and progress per topic.
+- **Track:** points, streaks, a daily goal, an activity calendar and progress per topic. Likes,
+  bookmarks, marks and follows update at once and roll back if the request fails.
 - **Contribute:** add questions and answers, like, save, follow people and keep private notes.
 - **Moderate:** moderators and admins hide or dismiss reported content.
 
@@ -49,6 +56,7 @@ AI engineering and Behavioral rounds.
 3. **Sign in** with Google or GitHub to keep your progress.
 4. **Mark it honestly.** Missed questions come back soon, known ones later.
 5. **Return daily** and open Practice, then *Review due*.
+6. **Test yourself** with a mock interview on Practice when a topic feels solid.
 
 | Key | Action |
 |---|---|
@@ -161,6 +169,10 @@ erDiagram
     questions ||--o{ progress : "tracked in"
     users ||--o{ point_events : earns
     users ||--|| user_stats : has
+    users ||--o{ exams : takes
+    exams ||--o{ exam_items : contains
+    questions ||--o{ exam_items : "asked in"
+    users ||--o{ user_badges : earns
 ```
 
 ### Key decisions and trade-offs
@@ -194,6 +206,8 @@ In order of importance.
 
 - **Spaced repetition** based on SM-2: 1 day, then 3, then multiplied by an ease factor, up to
   180 days. A miss returns in 10 minutes.
+- **Mock interviews:** questions are fixed when the interview starts, each answer is saved as it
+  is given, and finishing is idempotent, so a refresh or retry never double-awards a badge.
 - **Idempotent points:** a unique `(user, kind, ref)` key means a repeated action pays once.
 - **No schedule gaming:** a card that is not due does not advance.
 - **Transactions and row locks** around reviews, likes and contributions.
@@ -217,6 +231,8 @@ In order of importance.
 ### Product quality
 
 - Sitemap, canonical links, structured data and share images for search engines.
+- A consistent look on every page (dark by default, light in the toggle), with per-track colours,
+  one ladder illustration and reduced-motion support; see [DESIGN.md](DESIGN.md).
 - Keyboard shortcuts, a skip link, labelled controls and a mobile bottom bar.
 - Deleting an account removes personal data and keeps published posts without a name.
 
@@ -290,9 +306,9 @@ GitHub Actions runs the checks and a build on every pull request and push to `ma
 |---|---|
 | `src/app/` | Pages, icons, sitemap and share image |
 | `src/app/api/[...path]/route.go` | Passes every `/api` request to the Go router |
-| `src/components/`, `src/lib/` | Shared UI and server helpers |
+| `src/components/`, `src/lib/` | Shared UI (exam builder and runner, topic deck, filter, badges) and server helpers |
 | `src/proxy.ts` | Content Security Policy |
-| `internal/api/` | The API; endpoints are listed in `router.go` |
+| `internal/api/` | The API; endpoints are listed in `router.go` (mock interviews are in `exams.go`) |
 | `internal/content/` | Topics and the `.qa` loader |
 | `internal/db/migrations/` | Database schema |
 | `cmd/migrate/`, `scripts/` | The migration command |
@@ -354,5 +370,5 @@ In priority order.
 2. No error tracking or uptime monitoring.
 3. Search and other reads are not rate limited.
 4. Community posts are not reviewed before they appear.
-5. Not built yet: notifications, badges, study plans, a daily challenge, tags, editing a
+5. Not built yet: notifications, study plans, a daily challenge, tags, editing a
    published community question and merging duplicates.

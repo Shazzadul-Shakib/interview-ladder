@@ -19,7 +19,7 @@ func TestTypesMatchTheFrontEnd(t *testing.T) {
 	src := string(raw)
 	for name, shape := range map[string]any{
 		"User": User{}, "Stats": userStats{}, "Topic": Topic{}, "TopicDetail": TopicDetail{}, "QuestionRow": QuestionRow{},
-		"Question": Question{}, "Answer": Answer{}, "QuestionLink": QuestionLink{}, "Card": Card{}, "Day": Day{},
+		"Question": Question{}, "Answer": Answer{}, "QuestionLink": QuestionLink{}, "Card": Card{}, "Day": Day{}, "ExamSummary": ExamSummary{}, "ExamCard": ExamCard{}, "Badge": Badge{},
 		"TopicProgress": TopicProgress{}, "Friend": Friend{}, "Ranking": Ranking{}, "Bookmark": Bookmark{},
 		"ProfileUser": ProfileUser{}, "ProfileStats": ProfileStats{}, "Report": Report{},
 	} {

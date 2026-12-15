@@ -1,7 +1,8 @@
+import { Trophy } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
-import { Avatar } from "@/components/ui";
+import { Avatar, PageHeader } from "@/components/ui";
 import { api, requireUser } from "@/lib/api";
 import type { Ranking } from "@/lib/types";
 
@@ -25,7 +26,7 @@ export default async function Leaderboard({ searchParams }: PageProps<"/leaderbo
   const { rows } = await api<{ rows: Ranking[] }>(`/api/leaderboard?period=${period}`);
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <h1 className="text-3xl font-bold">Leaderboard</h1>
+      <PageHeader icon={Trophy} title="Leaderboard" />
       <nav aria-label="Period" className="flex flex-wrap gap-2">
         {PERIODS.map(([v, label]) => (
           <Link key={v} href={`?period=${v}`} aria-current={v === period} className="chip">

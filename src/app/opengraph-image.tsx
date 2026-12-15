@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 
+import { artDataUrl } from "@/lib/ladder-svg";
 import { SITE_NAME, SITE_TAGLINE } from "@/lib/site";
 
 export const alt = `${SITE_NAME}: ${SITE_TAGLINE}`;
@@ -16,16 +17,12 @@ export default function OpenGraphImage() {
         width: "100%",
         height: "100%",
         padding: 80,
-        background: "#0b0c0e",
+        background: "#07100d",
         color: "#e9ebed",
       }}
     >
-      <div style={{ display: "flex", alignItems: "flex-end", gap: 24 }}>
-        <div style={{ display: "flex", alignItems: "flex-end", gap: 8 }}>
-          {[28, 48, 68].map((h) => (
-            <div key={h} style={{ width: 18, height: h, borderRadius: 4, background: "#5fd3ac" }} />
-          ))}
-        </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 24 }}>
+        <img src={artDataUrl()} width={141} height={97} alt="" />
         <div style={{ fontSize: 44 }}>{SITE_NAME}</div>
       </div>
       <div style={{ fontSize: 76, lineHeight: 1.15, maxWidth: 960 }}>{SITE_TAGLINE}</div>

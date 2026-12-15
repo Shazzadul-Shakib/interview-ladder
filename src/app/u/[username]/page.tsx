@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 
+import { BadgeGrid } from "@/components/badges";
 import { Follow } from "@/components/follow";
 import { Heatmap } from "@/components/heatmap";
 import { Avatar, Stat } from "@/components/ui";
 import { api, getMe } from "@/lib/api";
-import type { Day, ProfileStats, ProfileUser } from "@/lib/types";
+import type { Badge, Day, ProfileStats, ProfileUser } from "@/lib/types";
 
 type Data = {
   user: ProfileUser;
   stats: ProfileStats;
   heatmap: Day[];
+  badges: Badge[];
   mine: boolean;
   today: string;
 };
@@ -20,7 +22,7 @@ export async function generateMetadata({ params }: PageProps<"/u/[username]">): 
 
 export default async function Profile({ params }: PageProps<"/u/[username]">) {
   const [{ username }, me] = await Promise.all([params, getMe()]);
-  const { user, stats, heatmap, mine, today } = await api<Data>(`/api/users/${encodeURIComponent(username)}`);
+  const { user, stats, heatmap, badges, mine, today } = await api<Data>(`/api/users/${encodeURIComponent(username)}`);
   return (
     <div className="space-y-8">
       <header className="flex flex-wrap items-center gap-4">
@@ -41,6 +43,14 @@ export default async function Profile({ params }: PageProps<"/u/[username]">) {
         <Stat value={user.questions} label="questions added" />
         <Stat value={user.answers} label="answers" />
       </section>
+      {badges.length > 0 && (
+        <section className="space-y-3" aria-labelledby="badges">
+          <h2 id="badges" className="text-xl font-semibold">
+            Badges
+          </h2>
+          <BadgeGrid badges={badges} />
+        </section>
+      )}
       <Heatmap days={heatmap} today={today} />
     </div>
   );

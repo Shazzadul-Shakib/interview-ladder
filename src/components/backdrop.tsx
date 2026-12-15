@@ -1,11 +1,17 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 
-/** Graph paper and two lights behind every page. Both move as the page scrolls. */
+// Study pages stay plain, so nothing competes with the question.
+const STUDY = /^\/(learn\/|q\/|practice)/;
+
+/** Graph paper and lights behind the browsing pages. Both move as the page scrolls. */
 export function Backdrop() {
   const ref = useRef<HTMLDivElement>(null);
+  const study = STUDY.test(usePathname());
   useEffect(() => {
+    if (study) return;
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
     const update = () => {
@@ -23,7 +29,19 @@ export function Backdrop() {
       removeEventListener("scroll", onScroll);
       cancelAnimationFrame(frame);
     };
+  }, [study]);
+  useEffect(() => {
+    const onMove = (e: PointerEvent) => {
+      const card = (e.target as Element).closest?.<HTMLElement>(".spot");
+      if (!card) return;
+      const box = card.getBoundingClientRect();
+      card.style.setProperty("--mx", `${e.clientX - box.left}px`);
+      card.style.setProperty("--my", `${e.clientY - box.top}px`);
+    };
+    addEventListener("pointermove", onMove, { passive: true });
+    return () => removeEventListener("pointermove", onMove);
   }, []);
+  if (study) return null;
   return (
     <div ref={ref} aria-hidden className="backdrop">
       <div className="backdrop-grid" />

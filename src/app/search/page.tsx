@@ -1,8 +1,10 @@
+import { Search as SearchIcon } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { LadderArt } from "@/components/ladder-art";
 import { Select } from "@/components/select";
-import { Level, Title } from "@/components/ui";
+import { Level, PageHeader, Title } from "@/components/ui";
 import { api } from "@/lib/api";
 import { LEVELS, type QuestionRow } from "@/lib/types";
 
@@ -17,7 +19,9 @@ export default async function Search({ searchParams }: PageProps<"/search">) {
     : { questions: [] as QuestionRow[] };
   return (
     <div className="space-y-6">
-      <h1 className="text-3xl font-bold">Search</h1>
+      <PageHeader icon={SearchIcon} title="Search">
+        Find any question by a word or an idea.
+      </PageHeader>
       <form role="search" className="flex flex-col gap-3 sm:flex-row">
         <input
           name="q"
@@ -45,7 +49,8 @@ export default async function Search({ searchParams }: PageProps<"/search">) {
             : "Nothing matched. Try fewer words."}
         </p>
       )}
-      <ul className="rows">
+      {(!q || questions.length === 0) && <LadderArt className="mx-auto w-64 opacity-80" />}
+      <ul className="rows empty:hidden">
         {questions.map((r) => (
           <li key={r.id}>
             <Link href={`/q/${r.slug}`} className="block px-1 py-4 hover:bg-soft">

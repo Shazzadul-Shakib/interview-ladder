@@ -60,7 +60,11 @@ func profile(r *req) (any, error) {
 		return nil, err
 	}
 	heat, err := rows[Day](r, heatmapSQL, id, dayIn(time.Now(), zone))
-	return map[string]any{"user": u, "stats": s, "heatmap": heat, "mine": mine, "today": dayIn(time.Now(), zone).Format("2006-01-02")}, err
+	if err != nil {
+		return nil, err
+	}
+	earnedBadges, err := userBadges(r, id, nil)
+	return map[string]any{"badges": earnedBadges, "user": u, "stats": s, "heatmap": heat, "mine": mine, "today": dayIn(time.Now(), zone).Format("2006-01-02")}, err
 }
 
 func toggleFollow(r *req) (any, error) {

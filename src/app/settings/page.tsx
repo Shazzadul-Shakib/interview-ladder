@@ -1,7 +1,9 @@
+import { Settings as SettingsIcon } from "lucide-react";
 import type { Metadata } from "next";
 
 import { Settings } from "@/components/settings";
 import { requireUser } from "@/lib/api";
+import { PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Settings", robots: { index: false } };
 
@@ -14,12 +16,9 @@ export default async function SettingsPage({ searchParams }: PageProps<"/setting
       : "/me";
   return (
     <div className="mx-auto max-w-xl space-y-6">
-      <header className="space-y-2">
-        <h1 className="text-3xl font-bold">{welcome ? `Welcome, ${me.user.displayName}` : "Settings"}</h1>
-        <p className="text-muted">
-          {welcome ? "Check your details and set a daily goal before you start." : `Signed in as ${me.user.email}`}
-        </p>
-      </header>
+      <PageHeader icon={SettingsIcon} title={welcome ? `Welcome, ${me.user.displayName}` : "Settings"}>
+        {welcome ? "Check your details and set a daily goal before you start." : `Signed in as ${me.user.email}`}
+      </PageHeader>
       <Settings user={me.user} then={welcome ? next : undefined} />
     </div>
   );

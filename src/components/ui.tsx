@@ -1,3 +1,4 @@
+import type { LucideIcon } from "lucide-react";
 import { Fragment } from "react";
 
 import { LEVELS } from "@/lib/types";
@@ -14,6 +15,14 @@ export function Title({ text }: { text: string }) {
     ),
   );
 }
+
+/** What each level asks of you, in LEVELS order. */
+export const RUNGS = [
+  "Definitions and the everyday basics.",
+  "How it works, and when to use what.",
+  "Trade-offs, failure modes and debugging.",
+  "Design and depth at the big-tech bar.",
+];
 
 /** Four rungs, filled up to the question's level. */
 export function Level({ level }: { level: number }) {
@@ -64,5 +73,28 @@ export function Avatar({ name, url }: { name: string; url: string | null }) {
     >
       {name.slice(0, 1).toUpperCase()}
     </span>
+  );
+}
+
+/** The top of a page: an icon tile, the title and one line under it. */
+export function PageHeader({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: LucideIcon;
+  title: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <header className="flex items-start gap-4">
+      <span className="icon-tile">
+        <Icon aria-hidden className="size-6" />
+      </span>
+      <div className="min-w-0">
+        <h1 className="text-3xl font-semibold sm:text-4xl">{title}</h1>
+        {children && <p className="mt-2 max-w-prose text-muted">{children}</p>}
+      </div>
+    </header>
   );
 }

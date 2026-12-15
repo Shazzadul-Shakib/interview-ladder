@@ -219,7 +219,11 @@ func dashboard(r *req) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return map[string]any{"stats": r.user.stats, "heatmap": days, "topics": topics, "friends": friends, "bookmarks": bookmarks,
+	earnedBadges, err := userBadges(r, r.user.ID, nil)
+	if err != nil {
+		return nil, err
+	}
+	return map[string]any{"badges": earnedBadges, "stats": r.user.stats, "heatmap": days, "topics": topics, "friends": friends, "bookmarks": bookmarks,
 		"today": dayIn(time.Now(), r.user.Timezone).Format("2006-01-02")}, nil
 }
 

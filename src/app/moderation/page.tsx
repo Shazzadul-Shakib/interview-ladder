@@ -1,9 +1,10 @@
+import { ShieldCheck } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Resolve } from "@/components/resolve";
-import { Title } from "@/components/ui";
+import { PageHeader, Title } from "@/components/ui";
 import { api, requireUser } from "@/lib/api";
 import type { Report } from "@/lib/types";
 
@@ -15,7 +16,7 @@ export default async function Moderation() {
   const { reports } = await api<{ reports: Report[] }>("/api/moderation");
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <h1 className="text-3xl font-bold">Open reports</h1>
+      <PageHeader icon={ShieldCheck} title="Open reports" />
       {reports.length === 0 && <p className="text-muted">Nothing to review.</p>}
       {reports.map((r) => (
         <section key={r.id} className="card space-y-3">

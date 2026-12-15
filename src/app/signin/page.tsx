@@ -1,3 +1,4 @@
+import { LadderArt } from "@/components/ladder-art";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -23,14 +24,7 @@ export default async function SignIn({ searchParams }: PageProps<"/signin">) {
     <div className="grid min-h-[calc(100dvh-10rem)] place-items-center">
       <div className="lit w-full max-w-sm space-y-6 p-7 sm:p-9">
         <header className="flex flex-col items-center text-center">
-          <span
-            aria-hidden
-            className="mb-4 flex size-14 items-end justify-center gap-1 rounded-2xl border border-border bg-accent-soft p-3.5"
-          >
-            {["h-2.5", "h-4", "h-6"].map((h) => (
-              <span key={h} className={`w-1.5 rounded-[2px] bg-accent ${h}`} />
-            ))}
-          </span>
+          <LadderArt className="mx-auto mb-3 w-44" />
           <h1 className="text-2xl font-semibold">Sign in</h1>
           <p className="mt-1 text-sm text-muted">Track progress, keep a streak and add questions. Free.</p>
         </header>

@@ -114,6 +114,48 @@ export type Card = {
   state: string | null;
 };
 
+export type Badge = {
+  key: string;
+  title: string;
+  text: string;
+  icon: string;
+  earnedAt: string;
+};
+
+export type Preset = {
+  key: string;
+  title: string;
+  summary: string;
+  topics: string[];
+};
+
+export type ExamSummary = {
+  id: string;
+  title: string;
+  preset: string | null;
+  topics: string[];
+  levels: number[];
+  minutes: number;
+  total: number;
+  got: number;
+  status: "active" | "finished";
+  startedAt: string;
+  finishedAt: string | null;
+  seconds: number | null;
+};
+
+export type ExamCard = {
+  id: string;
+  slug: string;
+  title: string;
+  body: string;
+  level: number;
+  kind: string;
+  topic: string;
+  answer: string;
+  result: "got" | "again" | "skipped" | null;
+};
+
 export type Day = {
   day: string;
   actions: number;

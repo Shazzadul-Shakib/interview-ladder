@@ -2,26 +2,24 @@
 
 import { useRouter } from "next/navigation";
 
-import { useSubmit } from "@/components/use-submit";
+import { useOptimisticAction } from "@/components/use-optimistic-action";
 import { send } from "@/lib/client";
 
 export function Follow({ username, following, signedIn }: { username: string; following: boolean; signedIn: boolean }) {
   const router = useRouter();
-  const { busy, message, submit } = useSubmit();
+  const { shown, message, act } = useOptimisticAction(following);
   return (
     <>
       <button
-        className={`btn ${following ? "" : "btn-primary"}`}
-        disabled={busy}
+        className={`btn ${shown ? "" : "btn-primary"}`}
         onClick={() => {
           if (!signedIn) return router.push(`/signin?next=/u/${username}`);
-          submit(async () => {
+          act(!shown, async () => {
             await send("POST", `/api/users/${username}/follow`);
-            router.refresh();
           });
         }}
       >
-        {following ? "Following" : "Follow"}
+        {shown ? "Following" : "Follow"}
       </button>
       <p role="status" className="text-sm text-danger">
         {message}

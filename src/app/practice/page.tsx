@@ -1,20 +1,25 @@
+import { Dumbbell } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { BadgeGrid } from "@/components/badges";
+import { ExamBuilder } from "@/components/exam-builder";
 import { Select } from "@/components/select";
 import { Session } from "@/components/session";
 import { api, requireUser } from "@/lib/api";
-import { LEVELS, type Card, type Topic } from "@/lib/types";
+import { LEVELS, type Badge, type Card, type ExamSummary, type Preset, type Topic } from "@/lib/types";
+import { PageHeader } from "@/components/ui";
 
 export const metadata: Metadata = { title: "Practice", robots: { index: false } };
 
 const MODES = [
   { href: "/practice?scope=due", title: "Review due", text: "Spaced repetition: what you are about to forget." },
   { href: "/practice?scope=new", title: "Learn new", text: "Questions you have not seen, easiest first." },
-  { href: "/practice?mode=mock&level=3", title: "Mock interview", text: "Ten Advanced questions against the clock." },
-  { href: "/practice?mode=mock&level=4", title: "FAANG round", text: "Ten big-tech-bar questions, timed." },
   { href: "/practice?scope=bookmarked", title: "Saved", text: "Questions you bookmarked." },
 ];
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleDateString("en", { day: "numeric", month: "short", timeZone: "UTC" });
 
 export default async function Practice({ searchParams }: PageProps<"/practice">) {
   const p = await searchParams;
@@ -45,15 +50,72 @@ export default async function Practice({ searchParams }: PageProps<"/practice">)
     );
   }
 
-  const { topics } = await api<{ topics: Topic[] }>("/api/catalog");
+  const [{ topics }, { presets }, { exams }, dash] = await Promise.all([
+    api<{ topics: Topic[] }>("/api/catalog"),
+    api<{ presets: Preset[] }>("/api/exams/options"),
+    api<{ exams: ExamSummary[] }>("/api/exams"),
+    api<{ badges: Badge[] }>("/api/dashboard"),
+  ]);
+  const active = exams.find((e) => e.status === "active");
+  const history = exams.filter((e) => e.status === "finished");
   return (
     <div className="space-y-8">
-      <header>
-        <h1 className="text-3xl font-bold">Practice</h1>
-        <p className="mt-2 text-muted">
-          {me.stats.due} question{me.stats.due === 1 ? "" : "s"} due for review.
-        </p>
-      </header>
+      <PageHeader icon={Dumbbell} title="Practice">
+        {me.stats.due} question{me.stats.due === 1 ? "" : "s"} due for review.
+      </PageHeader>
+      {active && (
+        <Link
+          href={`/practice/exam/${active.id}`}
+          className="card flex flex-wrap items-center gap-3 hover:border-foreground"
+        >
+          <span className="min-w-0 flex-1">
+            <b className="block">Resume: {active.title}</b>
+            <span className="text-sm text-muted">
+              {active.total} questions, started {when(active.startedAt)}
+            </span>
+          </span>
+          <span className="btn btn-primary">Continue</span>
+        </Link>
+      )}
+      <ExamBuilder presets={presets} topics={topics} />
+      {history.length > 0 && (
+        <section className="space-y-3" aria-labelledby="history">
+          <h2 id="history" className="text-xl font-semibold">
+            Your interviews
+          </h2>
+          <ul className="rows">
+            {history.map((e) => {
+              const percent = Math.round((e.got * 100) / e.total);
+              return (
+                <li key={e.id}>
+                  <Link href={`/practice/exam/${e.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3">
+                    <b className={`w-12 font-mono tabular-nums ${percent >= 70 ? "text-accent" : "text-muted"}`}>
+                      {percent}%
+                    </b>
+                    <span className="min-w-0 flex-1 truncate">{e.title}</span>
+                    <span className="text-sm text-muted">
+                      {e.got}/{e.total} ·{" "}
+                      {e.seconds != null
+                        ? `${Math.floor(e.seconds / 60)}:${String(e.seconds % 60).padStart(2, "0")}`
+                        : ""}{" "}
+                      · {when(e.startedAt)}
+                    </span>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+      {dash.badges.length > 0 && (
+        <section className="space-y-3" aria-labelledby="badges">
+          <h2 id="badges" className="text-xl font-semibold">
+            Your badges
+          </h2>
+          <BadgeGrid badges={dash.badges} />
+        </section>
+      )}
+      <h2 className="text-xl font-semibold">Quick practice</h2>
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {MODES.map((m) => (
           <li key={m.href}>

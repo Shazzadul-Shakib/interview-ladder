@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { BadgeGrid } from "@/components/badges";
 import { Heatmap } from "@/components/heatmap";
 import { Avatar, Meter, Stat, Title } from "@/components/ui";
 import { api, requireUser } from "@/lib/api";
-import type { Bookmark, Day, Friend, Stats, TopicProgress } from "@/lib/types";
+import type { Badge, Bookmark, Day, Friend, Stats, TopicProgress } from "@/lib/types";
 
 export const metadata: Metadata = { title: "My progress", robots: { index: false } };
 
 type Data = {
   stats: Stats;
   heatmap: Day[];
+  badges: Badge[];
   topics: TopicProgress[];
   friends: Friend[];
   bookmarks: Bookmark[];
@@ -68,6 +70,21 @@ export default async function Dashboard() {
       <section className="space-y-3">
         <h2 className="text-xl font-bold">Activity</h2>
         <Heatmap days={d.heatmap} today={d.today} />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-xl font-bold">Badges</h2>
+        {d.badges.length === 0 ? (
+          <p className="text-muted">
+            Finish a{" "}
+            <Link href="/practice" className="underline">
+              mock interview
+            </Link>{" "}
+            to earn your first badge.
+          </p>
+        ) : (
+          <BadgeGrid badges={d.badges} />
+        )}
       </section>
 
       <section className="space-y-3">

@@ -96,7 +96,7 @@ export default async function QuestionPage({ params }: PageProps<"/q/[slug]">) {
       >
         {answers.length === 0 && <p className="text-muted">No answer yet.</p>}
         {answers.map((a) => (
-          <section key={a.id} className="card">
+          <section key={a.id} className="card rise sm:p-8!">
             <h2 className="mb-3 text-sm font-bold text-muted">
               {a.editorial ? (
                 "Model answer"
@@ -108,7 +108,7 @@ export default async function QuestionPage({ params }: PageProps<"/q/[slug]">) {
                 "Deleted user"
               )}
             </h2>
-            <div className="prose" dangerouslySetInnerHTML={{ __html: a.body }} />
+            <div className="prose reading" dangerouslySetInnerHTML={{ __html: a.body }} />
             {signedIn && (
               <div className="mt-4 flex flex-wrap items-start gap-2">
                 {!a.editorial && (a.mine || staff) && <Remove path={`/api/answers/${a.id}`} label="Delete answer" />}

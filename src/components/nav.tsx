@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 
+import { LadderArt } from "@/components/ladder-art";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { UserMenu } from "@/components/user-menu";
 import { SITE_NAME } from "@/lib/site";
@@ -52,11 +53,7 @@ export function TopBar({ me }: { me: Me }) {
     <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
         <Link href="/" className="mr-auto flex min-h-11 items-center gap-2.5 font-semibold tracking-tight md:mr-6">
-          <span aria-hidden className="flex items-end gap-0.5">
-            {["h-1.5", "h-2.5", "h-3.5"].map((h) => (
-              <span key={h} className={`w-1 rounded-[1px] bg-accent ${h}`} />
-            ))}
-          </span>
+          <LadderArt bold className="h-9 w-auto" />
           <span className="max-[420px]:sr-only">{SITE_NAME}</span>
         </Link>
         <nav aria-label="Main" className={`mr-auto gap-1 ${me.user ? "hidden md:flex" : "flex"}`}>

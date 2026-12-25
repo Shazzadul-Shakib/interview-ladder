@@ -8,7 +8,15 @@ import type { Me } from "@/lib/types";
 
 // Pages read data through the Go API. The origin comes from the environment, never
 // from request headers, so a forged Host cannot redirect the cookie elsewhere.
-const origin = () => process.env.INTERNAL_ORIGIN ?? `http://127.0.0.1:${process.env.PORT ?? 3000}`;
+// On Vercel nothing listens on a local port, so fall back to the deployment's own address.
+const origin = () =>
+  process.env.INTERNAL_ORIGIN ??
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : `http://127.0.0.1:${process.env.PORT ?? 3000}`);
+
+// Lets the page reach the API on a deployment behind Vercel's protection (previews).
+const bypass: Record<string, string> = process.env.VERCEL_AUTOMATION_BYPASS_SECRET
+  ? { "x-vercel-protection-bypass": process.env.VERCEL_AUTOMATION_BYPASS_SECRET }
+  : {};
 
 // Visitors without a session (readers and crawlers) all see the same data, so those
 // responses are shared for a few minutes instead of hitting the Go function and database
@@ -21,7 +29,9 @@ export async function api<T>(path: string): Promise<T> {
   const shared = !signedInCookie.test(cookie) && !path.startsWith("/api/search");
   const res = await fetch(
     `${origin()}${path}`,
-    shared ? { next: { revalidate: SHARED_SECONDS } } : { headers: { cookie }, cache: "no-store" },
+    shared
+      ? { headers: bypass, next: { revalidate: SHARED_SECONDS } }
+      : { headers: { cookie, ...bypass }, cache: "no-store" },
   );
   if (res.status === 404) notFound();
   if (res.status === 401) redirect("/signin");

@@ -52,13 +52,13 @@ export function TopBar({ me }: { me: Me }) {
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-background/90 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-5xl items-center gap-2 px-4">
-        <Link href="/" className="mr-auto flex min-h-11 items-center gap-2.5 font-semibold tracking-tight md:mr-6">
+        <Link prefetch={false} href="/" className="mr-auto flex min-h-11 items-center gap-2.5 font-semibold tracking-tight md:mr-6">
           <LadderArt bold className="h-9 w-auto" />
           <span className="max-[420px]:sr-only">{SITE_NAME}</span>
         </Link>
         <nav aria-label="Main" className={`mr-auto gap-1 ${me.user ? "hidden md:flex" : "flex"}`}>
           {linksFor(me.user !== null).map(({ href, label }) => (
-            <Link
+            <Link prefetch={false}
               key={href}
               href={href}
               aria-current={isCurrent(href) ? "page" : undefined}
@@ -68,7 +68,7 @@ export function TopBar({ me }: { me: Me }) {
             </Link>
           ))}
         </nav>
-        <Link
+        <Link prefetch={false}
           href="/search"
           aria-label="Search questions"
           className="flex size-11 items-center justify-center gap-2 rounded-lg border border-border text-sm text-muted hover:text-foreground sm:w-48 sm:justify-start sm:px-3"
@@ -84,7 +84,7 @@ export function TopBar({ me }: { me: Me }) {
         <ThemeToggle />
         {me.user ? (
           <>
-            <Link
+            <Link prefetch={false}
               href="/me"
               title="Current streak. Open my progress"
               className="flex min-h-11 items-center gap-1 px-1 font-bold tabular-nums"
@@ -96,7 +96,7 @@ export function TopBar({ me }: { me: Me }) {
             <UserMenu user={me.user} />
           </>
         ) : (
-          <Link href="/signin" className="btn btn-primary">
+          <Link prefetch={false} href="/signin" className="btn btn-primary">
             Sign in
           </Link>
         )}
@@ -115,7 +115,7 @@ export function BottomNav({ signedIn }: { signedIn: boolean }) {
       className="fixed inset-x-0 bottom-0 z-20 grid auto-cols-fr grid-flow-col border-t border-border bg-background pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {linksFor(signedIn).map(({ href, label, icon: Icon }) => (
-        <Link
+        <Link prefetch={false}
           key={href}
           href={href}
           aria-current={isCurrent(href) ? "page" : undefined}

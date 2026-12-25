@@ -35,7 +35,7 @@ export default async function Practice({ searchParams }: PageProps<"/practice">)
     const { cards } = await api<{ cards: Card[] }>(`/api/practice?${params}`);
     return (
       <div className="mx-auto max-w-3xl space-y-4">
-        <Link href="/practice" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+        <Link prefetch={false} href="/practice" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
           All practice modes
         </Link>
         <h1 className="sr-only">Practice session</h1>
@@ -64,7 +64,7 @@ export default async function Practice({ searchParams }: PageProps<"/practice">)
         {me.stats.due} question{me.stats.due === 1 ? "" : "s"} due for review.
       </PageHeader>
       {active && (
-        <Link
+        <Link prefetch={false}
           href={`/practice/exam/${active.id}`}
           className="card flex flex-wrap items-center gap-3 hover:border-foreground"
         >
@@ -88,7 +88,7 @@ export default async function Practice({ searchParams }: PageProps<"/practice">)
               const percent = Math.round((e.got * 100) / e.total);
               return (
                 <li key={e.id}>
-                  <Link href={`/practice/exam/${e.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3">
+                  <Link prefetch={false} href={`/practice/exam/${e.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-3">
                     <b className={`w-12 font-mono tabular-nums ${percent >= 70 ? "text-accent" : "text-muted"}`}>
                       {percent}%
                     </b>
@@ -119,7 +119,7 @@ export default async function Practice({ searchParams }: PageProps<"/practice">)
       <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {MODES.map((m) => (
           <li key={m.href}>
-            <Link href={m.href} className="card block h-full hover:border-foreground">
+            <Link prefetch={false} href={m.href} className="card block h-full hover:border-foreground">
               <b className="block text-lg">{m.title}</b>
               <span className="text-[15px] text-muted">{m.text}</span>
             </Link>

@@ -10,9 +10,19 @@ import type { Me } from "@/lib/types";
 // from request headers, so a forged Host cannot redirect the cookie elsewhere.
 const origin = () => process.env.INTERNAL_ORIGIN ?? `http://127.0.0.1:${process.env.PORT ?? 3000}`;
 
+// Visitors without a session (readers and crawlers) all see the same data, so those
+// responses are shared for a few minutes instead of hitting the Go function and database
+// each time. Signed-in requests carry their cookie and are never cached.
+const SHARED_SECONDS = 300;
+const signedInCookie = /(?:^|;\s*)session=/;
+
 export async function api<T>(path: string): Promise<T> {
   const cookie = (await headers()).get("cookie") ?? "";
-  const res = await fetch(`${origin()}${path}`, { headers: { cookie }, cache: "no-store" });
+  const shared = !signedInCookie.test(cookie) && !path.startsWith("/api/search");
+  const res = await fetch(
+    `${origin()}${path}`,
+    shared ? { next: { revalidate: SHARED_SECONDS } } : { headers: { cookie }, cache: "no-store" },
+  );
   if (res.status === 404) notFound();
   if (res.status === 401) redirect("/signin");
   if (!res.ok) throw new Error(`${path} returned ${res.status}`);

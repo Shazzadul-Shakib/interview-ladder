@@ -45,7 +45,7 @@ export default async function Learn() {
               <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {list.map((t) => (
                   <li key={t.slug} data-filter={`${t.title} ${t.summary} ${t.trackTitle}`} className="rise">
-                    <Link href={`/learn/${t.slug}`} className="card spot flex h-full flex-col gap-2">
+                    <Link prefetch={false} href={`/learn/${t.slug}`} className="card spot flex h-full flex-col gap-2">
                       <h3 className="font-semibold">{t.title}</h3>
                       <p className="text-sm text-muted">{t.summary}</p>
                       <p className="mt-auto pt-2 font-mono text-xs text-muted">

@@ -24,7 +24,7 @@ export default async function Moderation() {
             {r.type} · {r.reason}
             {r.details && ` · ${r.details}`}
           </p>
-          <Link href={`/q/${r.slug}`} className="block font-bold underline">
+          <Link prefetch={false} href={`/q/${r.slug}`} className="block font-bold underline">
             <Title text={r.title} />
           </Link>
           {/* Sanitised by the API when it was saved. */}

@@ -98,7 +98,7 @@ export function Settings({ user, then }: { user: User; then?: string }) {
         </label>
         <div className="actions">
           {then && (
-            <Link href={then} className="btn btn-quiet">
+            <Link prefetch={false} href={then} className="btn btn-quiet">
               Skip for now
             </Link>
           )}

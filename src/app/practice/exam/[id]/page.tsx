@@ -15,7 +15,7 @@ export default async function Exam({ params }: PageProps<"/practice/exam/[id]">)
   );
   return (
     <div className="mx-auto max-w-3xl space-y-4">
-      <Link href="/practice" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
+      <Link prefetch={false} href="/practice" className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">
         All practice
       </Link>
       <ExamRunner key={data.exam.id} {...data} />

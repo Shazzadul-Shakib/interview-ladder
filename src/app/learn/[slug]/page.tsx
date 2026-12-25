@@ -47,7 +47,7 @@ export default async function TopicPage({ params }: PageProps<"/learn/[slug]">) 
         ]}
       />
       <header>
-        <Link
+        <Link prefetch={false}
           href="/learn"
           className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted hover:text-foreground"
         >
@@ -80,7 +80,7 @@ export default async function TopicPage({ params }: PageProps<"/learn/[slug]">) 
               <ol className="divide-y divide-border overflow-hidden rounded-card border border-border bg-surface">
                 {l.list.map((q) => (
                   <li key={q.id} data-filter={`${q.title} ${q.kind}`}>
-                    <Link
+                    <Link prefetch={false}
                       href={`/q/${q.slug}`}
                       className="flex items-center gap-4 px-4 py-4 hover:bg-soft focus-visible:-outline-offset-2"
                     >

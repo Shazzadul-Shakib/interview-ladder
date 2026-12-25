@@ -51,11 +51,11 @@ export default async function QuestionPage({ params }: PageProps<"/q/[slug]">) {
       />
       <header className="space-y-3">
         <p className="text-sm text-muted">
-          <Link href="/learn" className="underline underline-offset-4">
+          <Link prefetch={false} href="/learn" className="underline underline-offset-4">
             Learn
           </Link>{" "}
           ·{" "}
-          <Link href={`/learn/${q.topicSlug}`} className="underline underline-offset-4">
+          <Link prefetch={false} href={`/learn/${q.topicSlug}`} className="underline underline-offset-4">
             {q.topic}
           </Link>
         </p>
@@ -68,7 +68,7 @@ export default async function QuestionPage({ params }: PageProps<"/q/[slug]">) {
           {q.author && (
             <span>
               Added by{" "}
-              <Link href={`/u/${q.author}`} className="underline">
+              <Link prefetch={false} href={`/u/${q.author}`} className="underline">
                 {q.author}
               </Link>
             </span>
@@ -101,7 +101,7 @@ export default async function QuestionPage({ params }: PageProps<"/q/[slug]">) {
               {a.editorial ? (
                 "Model answer"
               ) : a.author ? (
-                <Link href={`/u/${a.author}`} className="underline">
+                <Link prefetch={false} href={`/u/${a.author}`} className="underline">
                   {a.authorName}
                 </Link>
               ) : (
@@ -129,13 +129,13 @@ export default async function QuestionPage({ params }: PageProps<"/q/[slug]">) {
 
       <nav aria-label="Previous and next question" className="grid gap-3 sm:grid-cols-2">
         {prev && (
-          <Link href={`/q/${prev.slug}`} className="card hover:border-foreground">
+          <Link prefetch={false} href={`/q/${prev.slug}`} className="card hover:border-foreground">
             <small className="block text-muted">Previous</small>
             <Title text={prev.title} />
           </Link>
         )}
         {next && (
-          <Link href={`/q/${next.slug}`} className="card hover:border-foreground sm:col-start-2 sm:text-right">
+          <Link prefetch={false} href={`/q/${next.slug}`} className="card hover:border-foreground sm:col-start-2 sm:text-right">
             <small className="block text-muted">Next</small>
             <Title text={next.title} />
           </Link>

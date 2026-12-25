@@ -29,7 +29,7 @@ export default async function Leaderboard({ searchParams }: PageProps<"/leaderbo
       <PageHeader icon={Trophy} title="Leaderboard" />
       <nav aria-label="Period" className="flex flex-wrap gap-2">
         {PERIODS.map(([v, label]) => (
-          <Link key={v} href={`?period=${v}`} aria-current={v === period} className="chip">
+          <Link prefetch={false} key={v} href={`?period=${v}`} aria-current={v === period} className="chip">
             {label}
           </Link>
         ))}
@@ -40,7 +40,7 @@ export default async function Leaderboard({ searchParams }: PageProps<"/leaderbo
         <ol className="rows">
           {rows.map((r) => (
             <li key={r.username}>
-              <Link
+              <Link prefetch={false}
                 href={`/u/${r.username}`}
                 className={`flex items-center gap-3 px-2 py-3 hover:bg-soft ${r.me ? "bg-accent-soft" : ""}`}
               >

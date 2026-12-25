@@ -234,7 +234,7 @@ function Result({
           <button className="btn btn-primary" onClick={retake} disabled={again}>
             {again ? "Starting…" : "Retake this interview"}
           </button>
-          <Link href="/practice" className="btn">
+          <Link prefetch={false} href="/practice" className="btn">
             Build another
           </Link>
         </div>
@@ -257,7 +257,7 @@ function Result({
         <ul className="rows">
           {rows.map((c) => (
             <li key={c.id}>
-              <Link href={`/q/${c.slug}`} className="flex items-center gap-3 p-3">
+              <Link prefetch={false} href={`/q/${c.slug}`} className="flex items-center gap-3 p-3">
                 <span
                   className={`tag shrink-0 ${c.result === "got" ? "text-accent" : c.result === "again" ? "text-danger" : "text-muted"}`}
                 >

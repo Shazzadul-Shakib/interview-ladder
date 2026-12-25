@@ -38,7 +38,7 @@ export function LevelTabs({
     <>
       <nav aria-label="Level" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {levels.map((l) => (
-          <Link
+          <Link prefetch={false}
             key={l.level}
             href={`?level=${l.level}`}
             scroll={false}
@@ -67,14 +67,14 @@ export function LevelTabs({
           </h2>
           {signedIn && (
             <div className="flex flex-wrap gap-2">
-              <Link href={`/practice?topic=${slug}`} className="btn btn-quiet">
+              <Link prefetch={false} href={`/practice?topic=${slug}`} className="btn btn-quiet">
                 Practise all levels
               </Link>
-              <Link href={`/contribute?topic=${slug}&level=${current.level}`} className="btn">
+              <Link prefetch={false} href={`/contribute?topic=${slug}&level=${current.level}`} className="btn">
                 Add a question
               </Link>
               {current.total > 0 && (
-                <Link href={`/practice?topic=${slug}&level=${current.level}`} className="btn btn-primary">
+                <Link prefetch={false} href={`/practice?topic=${slug}&level=${current.level}`} className="btn btn-primary">
                   Practise {current.name}
                 </Link>
               )}
@@ -84,7 +84,7 @@ export function LevelTabs({
         {panels[current.level - 1]}
         {following && (
           <div className="flex justify-end">
-            <Link href={`?level=${following.level}`} scroll={false} onClick={select(following.level)} className="btn">
+            <Link prefetch={false} href={`?level=${following.level}`} scroll={false} onClick={select(following.level)} className="btn">
               Next level: {following.name}
               <ArrowRight aria-hidden className="size-4" />
             </Link>

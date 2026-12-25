@@ -56,7 +56,7 @@ export function UserMenu({ user }: { user: User }) {
           <ul className="py-1.5">
             {links.map(({ href, label, icon: Icon }) => (
               <li key={href}>
-                <Link href={href} onClick={() => setOpenOn(null)} className="menu-item">
+                <Link prefetch={false} href={href} onClick={() => setOpenOn(null)} className="menu-item">
                   <Icon aria-hidden className="size-4 text-muted" />
                   {label}
                 </Link>

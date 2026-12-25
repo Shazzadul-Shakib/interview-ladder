@@ -53,7 +53,7 @@ export default async function Search({ searchParams }: PageProps<"/search">) {
       <ul className="rows empty:hidden">
         {questions.map((r) => (
           <li key={r.id}>
-            <Link href={`/q/${r.slug}`} className="block px-1 py-4 hover:bg-soft">
+            <Link prefetch={false} href={`/q/${r.slug}`} className="block px-1 py-4 hover:bg-soft">
               <b>
                 <Title text={r.title} />
               </b>

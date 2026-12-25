@@ -19,7 +19,6 @@ export const metadata: Metadata = {
   title: { default: SITE_NAME, template: `%s · ${SITE_NAME}` },
   description: SITE_TAGLINE,
   applicationName: SITE_NAME,
-  verification: { google: "WFz1ZVJZCdOCcnnFPAfqUau5Vrd7CCfMHOTB9X1M4f8" }, // Search Console ownership
   openGraph: { siteName: SITE_NAME, type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
 };

@@ -42,11 +42,11 @@ export default async function Dashboard() {
           </p>
           <div className="actions mt-5">
             {d.stats.due > 0 && (
-              <Link href="/practice?scope=due" className="btn">
+              <Link prefetch={false} href="/practice?scope=due" className="btn">
                 Review {d.stats.due} due
               </Link>
             )}
-            <Link href={`/learn/${nextUp.slug}`} className="btn btn-primary">
+            <Link prefetch={false} href={`/learn/${nextUp.slug}`} className="btn btn-primary">
               Continue
             </Link>
           </div>
@@ -77,7 +77,7 @@ export default async function Dashboard() {
         {d.badges.length === 0 ? (
           <p className="text-muted">
             Finish a{" "}
-            <Link href="/practice" className="underline">
+            <Link prefetch={false} href="/practice" className="underline">
               mock interview
             </Link>{" "}
             to earn your first badge.
@@ -92,7 +92,7 @@ export default async function Dashboard() {
         <ul className="card grid gap-x-10 sm:grid-cols-2">
           {d.topics.map((t) => (
             <li key={t.slug}>
-              <Link href={`/learn/${t.slug}`} className="block py-3">
+              <Link prefetch={false} href={`/learn/${t.slug}`} className="block py-3">
                 <span className="mb-2 flex justify-between gap-3">
                   <span>{t.title}</span>
                   <span className="shrink-0 text-sm text-muted">
@@ -112,7 +112,7 @@ export default async function Dashboard() {
           {d.friends.length === 0 ? (
             <p className="text-muted">
               Follow people from the{" "}
-              <Link href="/leaderboard" className="underline">
+              <Link prefetch={false} href="/leaderboard" className="underline">
                 leaderboard
               </Link>{" "}
               to compare progress.
@@ -121,7 +121,7 @@ export default async function Dashboard() {
             <ul className="space-y-2">
               {d.friends.map((f) => (
                 <li key={f.username}>
-                  <Link href={`/u/${f.username}`} className="card flex items-center gap-3 p-3">
+                  <Link prefetch={false} href={`/u/${f.username}`} className="card flex items-center gap-3 p-3">
                     <Avatar name={f.displayName} url={f.avatarUrl} />
                     <span className="min-w-0 flex-1 truncate font-bold">{f.displayName}</span>
                     <span className="text-sm text-muted">
@@ -141,7 +141,7 @@ export default async function Dashboard() {
             <ul className="space-y-2">
               {d.bookmarks.map((b) => (
                 <li key={b.slug}>
-                  <Link href={`/q/${b.slug}`} className="card block p-3">
+                  <Link prefetch={false} href={`/q/${b.slug}`} className="card block p-3">
                     <Title text={b.title} />
                   </Link>
                 </li>

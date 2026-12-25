@@ -142,7 +142,7 @@ export function TopicDeck({ cards }: { cards: DeckCard[] }) {
                       <Check className="size-3.5" /> Got it
                     </span>
                   </p>
-                  <Link href={c.href} draggable={false} className="btn mt-auto self-start">
+                  <Link prefetch={false} href={c.href} draggable={false} className="btn mt-auto self-start">
                     Read the full answer
                     <ArrowRight aria-hidden className="size-4" />
                   </Link>

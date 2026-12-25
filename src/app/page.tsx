@@ -94,11 +94,11 @@ export default async function Home() {
           {me.user ? "" : "; sign in to track what you know"}.
         </p>
         <div className="mt-9 flex flex-wrap justify-center gap-3">
-          <Link href={resume ? `/learn/${resume.slug}` : "/learn"} className="btn btn-accent cta min-h-12! px-6!">
+          <Link prefetch={false} href={resume ? `/learn/${resume.slug}` : "/learn"} className="btn btn-accent cta min-h-12! px-6!">
             {resume ? `Continue ${resume.title}` : "Start learning"}
             <ArrowRight aria-hidden className="size-4" />
           </Link>
-          <Link href="/learn" className="btn min-h-12! px-6!">
+          <Link prefetch={false} href="/learn" className="btn min-h-12! px-6!">
             Browse topics
           </Link>
         </div>
@@ -127,7 +127,7 @@ export default async function Home() {
               {me.stats.today} of {goal} done toward your daily goal.
             </p>
             <Meter value={Math.min(me.stats.today, goal)} total={goal} label="Daily goal" />
-            <Link href="/practice?scope=due" className="btn btn-primary mt-5">
+            <Link prefetch={false} href="/practice?scope=due" className="btn btn-primary mt-5">
               Review {me.stats.due} due
             </Link>
           </div>
@@ -165,7 +165,7 @@ export default async function Home() {
             {example.samples.map((q) => (
               <li key={q.slug}>
                 {/* Each card stands a step taller than the one before. */}
-                <Link
+                <Link prefetch={false}
                   href={`/q/${q.slug}`}
                   className="card spot flex flex-col lg:min-h-[var(--h)]"
                   style={{ "--h": `${13 + q.level * 2.25}rem` } as React.CSSProperties}
@@ -207,7 +207,7 @@ export default async function Home() {
                 </div>
                 <div>
                   <h3 className="text-lg font-semibold">
-                    <Link href={`/learn#${t.track}`} className="underline-offset-4 hover:underline">
+                    <Link prefetch={false} href={`/learn#${t.track}`} className="underline-offset-4 hover:underline">
                       {t.trackTitle}
                     </Link>
                   </h3>
@@ -216,7 +216,7 @@ export default async function Home() {
                 <ul className="mt-auto flex flex-wrap gap-x-4 text-sm">
                   {list.map((x) => (
                     <li key={x.slug}>
-                      <Link
+                      <Link prefetch={false}
                         href={`/learn/${x.slug}`}
                         className="inline-flex min-h-8 items-center text-muted underline-offset-4 hover:text-accent hover:underline"
                       >

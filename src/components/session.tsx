@@ -84,7 +84,7 @@ export function Session({
           <a href={again} className="btn btn-primary">
             Another round
           </a>
-          <Link href="/me" className="btn">
+          <Link prefetch={false} href="/me" className="btn">
             See my progress
           </Link>
         </div>
@@ -123,7 +123,7 @@ export function Session({
             ) : (
               <p className="text-muted">No answer yet.</p>
             )}
-            <Link
+            <Link prefetch={false}
               href={`/q/${card.slug}`}
               className="mt-3 inline-flex min-h-11 items-center text-sm underline underline-offset-4"
             >
